@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { link, mkdtemp, mkdir, readdir, readFile, rm, truncate, writeFile } from 'node:fs/promises';
+import { link, mkdtemp, mkdir, readdir, readFile, realpath, rm, truncate, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -12,7 +12,9 @@ const days = n => n * 86400_000;
 const remote = { id: 'movie', source: 'https://video.invalid/film.mp4?signature=private' };
 
 async function setup(t, config = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'openflix-cache-'));
+  // Windows runners can return an 8.3 alias for TEMP. The scanner receives
+  // the canonical media path, so build the fixture from its real root.
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'openflix-cache-')));
   const ctx = {
     dir: join(root, 'cache'),
     item: { id: 's01e01', source: join(root, 'synthetic.mp4') },
@@ -101,7 +103,7 @@ test('conversion is denied before decoding an unapproved original',async t=>{
   await writeFile(item.source,fixture);
   await cache.start(item);
   assert.match((await finish(cache,item)).error,/safety check/);
-  assert.equal(target.toLowerCase(),item.source.toLowerCase());
+  assert.equal(target,item.source);
   assert.deepEqual(await readdir(dir),[]);
 });
 
