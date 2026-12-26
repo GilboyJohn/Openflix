@@ -1,0 +1,48 @@
+/* The selection stays on the player. Collapse to one row for playback. */
+dialog.moment{
+  width:min(32rem,94vw);padding:min(1rem,18px) min(1.25rem,22px);
+  max-height:calc(96vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-height:calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  font-variant-numeric:tabular-nums;
+}
+.moment h2{font-size:1.25rem;line-height:44px;padding-right:48px}
+.moment .dismiss{top:min(1rem,18px);right:min(1.25rem,22px)}
+.moment-field,.moment-bar,.moment-actions{display:flex;align-items:center;gap:.5rem}
+.moment-field{gap:0;margin-block:.75rem}
+.moment-value{min-width:5.75rem;font-size:.9rem;color:var(--muted)}
+.moment-value span{display:block;color:var(--text);font-size:1rem;font-weight:700}
+.moment-field input[type=range]{
+  flex:1 1 0;min-height:44px;min-width:0;padding:0;margin:0;background:none;
+  accent-color:var(--accent);cursor:pointer;border:0
+}
+.moment-field button{flex:0 0 44px;height:44px;font-size:1.5rem}
+.moment-actions{flex-wrap:wrap;margin-top:1rem}
+.moment-actions>*{
+  display:flex;justify-content:center;align-items:center;flex:1 1 max-content;
+  text-decoration:none;font-size:1rem;padding:.6rem .85rem;text-align:center;min-width:0;overflow-wrap:anywhere
+}
+.moment-status:not(:empty){margin-top:.6rem;color:var(--muted)}
+.moment.moment-playing{
+  inset:auto 0 max(12px,env(safe-area-inset-bottom));margin:auto;
+  padding:.6rem .75rem;background:var(--veil);
+}
+.moment-playing::backdrop{background:none}
+.moment-playing h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+.moment-playing .dismiss{right:.75rem;top:calc(50% - 22px)}
+.moment-bar{padding-right:52px}
+.moment-bar progress{min-width:0;flex:1;accent-color:var(--accent)}
+.moment-bar button{padding:.6rem 1rem;font-size:1rem}
+.player.moment-open .deck-controls,.player.moment-open .dismiss,.player.moment-open .hand-lock,
+.player.moment-open h2,.player.moment-open:before{visibility:hidden}
+@media(max-height:370px){
+  dialog.moment:not(.moment-playing){padding-block:.65rem}
+  .moment:not(.moment-playing) .dismiss{top:.65rem}
+  .moment-field{margin-block:.35rem}
+  .moment-actions{margin-top:.5rem}
+}
+@media(max-width:430px){
+  dialog.moment{padding-inline:min(1rem,16px)}
+  .moment .dismiss{right:min(1rem,16px)}
+  .moment-field{flex-wrap:wrap}
+  .moment-value{flex:1 0 100%;display:flex;justify-content:space-between;align-items:center}
+}

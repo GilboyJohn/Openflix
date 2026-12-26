@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080f16">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Openflix">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="robots" content="noindex,nofollow,nosnippet,noimageindex,noarchive">
+  <title>Downloads · Openflix</title>
+  <link rel="icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/tokens.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/offline.css">
+  <link rel="stylesheet" href="/avatars.css">
+  <link rel="stylesheet" href="/player.css">
+  <link rel="stylesheet" href="/moments.css">
+  <script type="module" nonce="__ENTRY_NONCE__" src="/offline.js"></script>
+</head>
+<body data-offline>
+  <div id="root">
+    <main class="startup offline-opening">
+      <div class="studio-intro" aria-hidden="true">
+        <span class="aperture"></span>
+      </div>
+      <span class="brand"><span class="wordmark">Openflix</span></span>
+      <p role="status">Checking your connection…</p>
+      <a href="/">Try again</a>
+    </main>
+  </div>
+  <div id="status" class="sr" role="status"></div>
+</body>
+</html>

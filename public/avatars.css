@@ -1,0 +1,115 @@
+.avatar.photo,.avatar.profile-icon{object-fit:cover;display:block;height:auto}
+.avatar.profile-icon{background:var(--quiet)}
+.portrait-change{display:flex;align-items:center;gap:18px;margin:18px auto;min-height:48px}
+.portrait-change .avatar{width:68px}
+
+dialog.portrait-picker,dialog.portrait-confirm{color-scheme:dark;color:var(--text);background:var(--bg)}
+dialog.portrait-picker{
+  --inset:clamp(22px,4.3vw,88px);--gap:16px;--tile:128px;
+  width:100%;height:100vh;height:100dvh;max-width:100%;max-height:100%;
+  margin:0;padding:0 0 calc(56px + env(safe-area-inset-bottom));border-radius:0;
+  overflow-y:auto;overflow-x:hidden;scroll-padding-block:18px
+}
+dialog.portrait-picker[open]{animation-name:crossfade}
+.portrait-bar{border-bottom:1px solid var(--pale);padding:env(safe-area-inset-top) var(--inset) 0}
+.portrait-bar .brand{display:flex;align-items:center;max-width:1264px;margin:auto;height:64px;color:var(--text);font-size:30px}
+.portrait-intro,.portrait-collections{
+  margin-inline:auto;width:calc(100% - 2 * var(--inset));
+  padding-inline:max(0px,env(safe-area-inset-left)) max(0px,env(safe-area-inset-right))
+}
+.portrait-intro{max-width:1216px;margin-bottom:36px}
+.portrait-tools{height:64px;display:flex;align-items:center;justify-content:space-between;margin:0 -10px 14px}
+.portrait-back,.portrait-upload{min-height:44px;min-width:44px;border-radius:5px}
+.portrait-back svg{width:24px;height:24px}
+.portrait-upload{padding:0 10px;gap:5px;font-weight:600;font-size:.95rem}
+.portrait-upload svg{width:19px;height:19px}
+.portrait-intro h2{padding:0;line-height:1.24;letter-spacing:-.025em;color:var(--text);font-weight:750;font-size:2rem}
+.portrait-identity{display:flex;align-items:center;gap:9px;margin-top:6px;font-size:1.125rem;color:var(--muted);overflow-wrap:anywhere}
+.portrait-identity .avatar{width:32px;border-radius:50%}
+.portrait-collections{max-width:1568px}
+.portrait-row+.portrait-row{margin-top:16px}
+.portrait-row h3{margin:0 0 10px;font-size:1.5rem;line-height:1.25;letter-spacing:-.02em;font-weight:650;color:var(--text)}
+.portrait-rail{position:relative;margin-inline:-6px}
+.portrait-track{
+  position:relative;display:flex;gap:var(--gap);padding:6px;
+  overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+  scroll-snap-type:x mandatory;scroll-padding-inline:6px
+}
+.portrait-track::-webkit-scrollbar{display:none}
+.portrait-option{display:block;flex:none;width:var(--tile);scroll-snap-align:start;border-radius:4px}
+.portrait-option .avatar{border-radius:inherit}
+.portrait-prev,.portrait-next{
+  position:absolute;top:6px;bottom:6px;width:clamp(44px,4vw,68px);
+  justify-content:flex-end;gap:0;color:var(--text);
+  background:linear-gradient(90deg,transparent,var(--bg) 100%)
+}
+.portrait-prev{left:0;justify-content:flex-start;background:linear-gradient(270deg,transparent,var(--bg) 100%)}
+.portrait-next{right:0}
+.portrait-next svg,.portrait-prev svg{width:24px;height:24px;stroke-width:2.2}
+.portrait-picker button:focus-visible,.portrait-confirm button:focus-visible,
+.tv .portrait-picker button:focus,.tv .portrait-confirm button:focus{outline:3px solid var(--accent);outline-offset:2px}
+.portrait-option:focus-visible,.tv .portrait-option:focus{z-index:1;position:relative}
+.portrait-picker [role=alert],.portrait-confirm [role=alert]{color:var(--error)}
+.portrait-picker [role=alert]:empty,.portrait-confirm [role=alert]:empty{display:none}
+
+dialog.portrait-confirm{text-align:center;padding:36px 24px 24px;width:min(92vw,454px)}
+.portrait-confirm::backdrop{background:rgb(0 0 0 / .58)}
+.portrait-confirm .dismiss{color:var(--text);background:var(--bg)}
+.portrait-confirm h2{font-size:1.45rem;padding:0 20px;text-wrap:balance}
+.portrait-comparison{display:flex;justify-content:center;align-items:flex-start;gap:5%;margin:28px auto}
+.portrait-comparison>svg{align-self:center;margin-bottom:32px;width:26px;height:26px}
+.portrait-preview{display:grid;gap:8px;width:min(29vw,116px);font-weight:550;line-height:1.3}
+.portrait-preview:first-child{color:var(--muted)}
+.picture-actions{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.picture-actions button{min-height:48px;border-radius:5px;font-weight:650;padding:8px 16px}
+.save-portrait{background:var(--accent);color:var(--ink)}
+.cancel-portrait{background:var(--quiet);color:var(--text)}
+
+@media(hover:hover){
+  .portrait-option:hover:not(:focus-visible){box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)}
+  .portrait-back:hover,.portrait-upload:hover,.portrait-confirm .dismiss:hover{background:var(--quiet)}
+  .save-portrait:hover{background:var(--text)}
+  .cancel-portrait:hover{background:var(--action)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .portrait-track{scroll-behavior:smooth}
+}
+@media(max-width:1100px){
+  dialog.portrait-picker{--tile:112px;--gap:14px}
+}
+@media(max-width:650px){
+  dialog.portrait-picker{--inset:20px;--tile:clamp(78px,24vw,106px);--gap:11px}
+  .portrait-bar .brand{height:50px;font-size:24px}
+  .portrait-intro{margin-bottom:24px}
+  .portrait-tools{height:56px;margin-bottom:4px}
+  .portrait-intro h2{font-size:1.55rem}
+  .portrait-identity{font-size:1rem}
+  .portrait-identity .avatar{width:28px}
+  .portrait-row h3{font-size:1.17rem;margin:0 0 5px}
+  .portrait-row+.portrait-row{margin-top:14px}
+  .portrait-prev,.portrait-next{width:44px}
+  .portrait-confirm h2{font-size:1.28rem}
+  .picture-actions button{padding-inline:12px}
+}
+@media(pointer:coarse){
+  .portrait-collections{width:100%;padding-inline:0}
+  .portrait-row h3{margin-left:calc(var(--inset) + env(safe-area-inset-left))}
+  .portrait-rail{margin:0}
+  .portrait-track{padding-inline:calc(var(--inset) + env(safe-area-inset-left)) calc(var(--inset) + env(safe-area-inset-right));scroll-padding-inline:var(--inset)}
+  .portrait-prev,.portrait-next{display:none}
+}
+.tv .portrait-picker{--inset:5vw;--tile:11vw;--gap:1.4vw;scroll-padding-block:5vh}
+.tv .portrait-intro,.tv .portrait-collections,.tv .portrait-bar .brand{max-width:none}
+.tv .portrait-intro{margin-bottom:1.5vw}
+.tv .portrait-intro h2{font-size:2.1vw}
+.tv .portrait-row h3{font-size:1.65vw;margin-bottom:.6vw}
+.tv .portrait-identity{font-size:1.3vw}
+.tv .portrait-identity .avatar{width:2.15vw}
+.tv .portrait-bar .brand{font-size:2.1vw;height:4.6vw}
+.tv .portrait-tools{height:max(46px,4vw);margin-bottom:.5vw}
+.tv .portrait-prev,.tv .portrait-next{display:none}
+.tv .portrait-option:focus{outline-width:4px}
+.tv .portrait-option{scroll-margin-block-start:3.2vw}
+.tv .portrait-confirm{width:max(400px,32vw);font-size:max(16px,1.25vw)}
+.tv .portrait-confirm h2{font-size:1.45em}
+.tv .portrait-preview{width:29%}

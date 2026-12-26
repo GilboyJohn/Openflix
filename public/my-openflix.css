@@ -1,0 +1,128 @@
+/* My Openflix uses the same artwork and controls as the library, laid out for touch. */
+.my-openflix{
+  --my-gutter:clamp(.75rem,3.2vw,2.25rem);
+  --my-left:max(var(--my-gutter),env(safe-area-inset-left));
+  --my-right:max(var(--my-gutter),env(safe-area-inset-right));
+  --my-surface:#161616;
+  --my-rule:#343434;
+  --my-progress:var(--accent);
+  --my-card:clamp(6.25rem,28.1vw,9.5rem);
+  --my-gap:clamp(.375rem,1.7vw,.75rem);
+  --my-size:clamp(1.0625rem,2.5vw,1.375rem);
+  min-height:100vh;min-height:100dvh;background:black;container:my / inline-size;
+  padding-block:calc(env(safe-area-inset-top) + .375rem) calc(var(--mobile-nav-space,5.5rem) + 1rem)
+}
+.my-openflix button{scroll-margin-block:1rem var(--mobile-nav-space,5.5rem)}
+.my-header,.my-heading{
+  display:flex;align-items:center;
+  padding-inline:var(--my-left) var(--my-right)
+}
+.my-header{padding-right:max(.125rem,calc(var(--my-right) - .625rem));margin-bottom:1.125rem}
+.my-header h1{margin-right:auto;min-width:0;font-size:clamp(1.55rem,7.45vw,2.125rem);line-height:1.15}
+.my-header .my-profile{
+  display:flex;justify-content:flex-start;font-weight:800;letter-spacing:-.03em;
+  gap:.5rem;max-width:100%;min-height:2.75rem
+}
+.my-profile .avatar{flex:none;width:clamp(2rem,8.6vw,2.75rem);border-radius:20%}
+.my-profile>span:not(.avatar){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.my-header .my-profile>svg{
+  display:block;width:.7rem;height:.38rem;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)
+}
+.my-header :is(.my-download-shortcut,.notify-bell){width:2.875rem;height:2.875rem;flex:none}
+.my-header :is(.my-download-shortcut,.notify-bell)>svg{width:1.65rem;height:1.65rem}
+.my-header .notify-count:not([hidden]){top:.125rem;right:.12rem}
+.my-downloads{
+  display:grid;text-align:left;align-items:center;grid-template-columns:1.65rem minmax(0,1fr) 1.55rem;
+  margin-inline:var(--my-left) var(--my-right);width:calc(100% - var(--my-left) - var(--my-right));
+  min-height:5.9rem;padding:.875rem .75rem;gap:1rem .95rem;border-radius:.48rem;
+  border:1px solid var(--my-rule);background:var(--my-surface)
+}
+.my-downloads>svg{width:100%;height:1.625rem}
+.my-downloads strong,.my-heading h2,.my-all{
+  font-size:var(--my-size);font-weight:690;line-height:1.25;letter-spacing:-.017em;overflow-wrap:anywhere
+}
+.my-downloads span{grid-column:2/-1;line-height:1.36;color:var(--muted);font-size:.835rem}
+.my-rows section{margin-block-start:1.1rem}
+.my-heading{justify-content:space-between;margin-block-end:.42rem;gap:.45rem;flex-wrap:wrap}
+.my-all{margin-block:-.9rem -.4rem;min-height:2.75rem;gap:.35rem}
+.my-all svg{width:1.1em;height:1.1em}
+.my-hint{padding-inline:var(--my-left) var(--my-right);font-size:.93rem;color:var(--muted)}
+.my-track{
+  display:flex;align-items:stretch;gap:var(--my-gap);overflow-x:auto;overscroll-behavior-x:contain;
+  padding-inline:var(--my-left) var(--my-right);scroll-padding-inline:var(--my-left) var(--my-right);
+  scroll-snap-type:x proximity;scrollbar-width:none
+}
+.my-track::-webkit-scrollbar{display:none}
+.my-item{
+  flex:0 0 var(--my-card);display:flex;flex-direction:column;scroll-snap-align:start;
+  border-radius:var(--small);overflow:hidden;background:var(--my-surface)
+}
+.my-cover{
+  display:block;position:relative;width:100%;aspect-ratio:5/7;overflow:hidden;
+  background:var(--quiet);isolation:isolate
+}
+.my-cover>img,.my-cover>.svc-scene,.my-cover>.film-type,.my-cover>.local-still{position:absolute;inset:0}
+.my-cover>svg,.my-cover .svc-scene>svg{width:2rem;height:2rem;color:var(--muted)}
+.my-title{
+  position:absolute;inset:auto 0 0;padding:1.65rem .375rem .45rem;overflow-wrap:anywhere;
+  background:linear-gradient(transparent,rgba(0,0,0,.86) 1.65rem);text-align:left;
+  font-weight:680;font-size:.85rem;line-height:1.15;letter-spacing:-.01em
+}
+.my-title>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.my-poster:has(img) .my-title{display:none}
+.my-cover.has-episode .my-title{padding-bottom:1.8rem}
+.my-cover .top-ten{font-size:.36rem}
+.my-cover .episode-tag{font-size:.62rem}
+.my-resume{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  display:grid;place-items:center;width:39%;aspect-ratio:1;
+  border-radius:50%;border:1.5px solid currentColor;background:rgba(0,0,0,.56)
+}
+.my-resume svg{width:48%;height:48%;stroke:none}
+.my-item progress{
+  display:block;width:88%;height:.27rem;margin:.4rem auto 0;border:0;border-radius:.2rem;overflow:hidden;
+  appearance:none;background:var(--edge);accent-color:var(--my-progress)
+}
+.my-item progress::-webkit-progress-bar{background:var(--edge)}
+.my-item progress::-webkit-progress-value{background:var(--my-progress)}
+.my-item progress::-moz-progress-bar{background:var(--my-progress)}
+.my-controls{display:flex;align-items:center}
+.my-controls button{width:50%;min-height:2.75rem}
+.my-controls::before{content:"";width:1px;height:1.6rem;background:var(--edge)}
+.my-info{order:-1}
+.my-info svg{width:2.25rem;height:2.25rem;stroke-width:2}
+.my-more span{
+  width:.28rem;height:.28rem;border-radius:50%;background:currentColor;
+  box-shadow:0 -.54rem currentColor,0 .54rem currentColor
+}
+.my-share{gap:.425rem;min-height:2.95rem;font-size:.875rem;line-height:1.2;font-weight:550}
+.my-share svg{width:1.12rem;height:1.12rem}
+.my-item button:focus-visible{outline-offset:-.2rem}
+.my-options{padding:min(1.75rem,28px) min(1.25rem,5vw) 1rem;width:23rem;max-width:92vw}
+.my-options h2{font-size:1.4rem;padding-right:min(3.25rem,54px)}
+.my-preferences{display:flex;gap:min(1rem,4vw);align-items:center;margin-block:1.5rem .625rem}
+.my-preferences .secondary{flex:1;min-width:0;padding-inline:.4em;overflow-wrap:anywhere;gap:.3em}
+.my-preferences .circle{flex:none}
+.my-preferences .circle svg{max-width:70%}
+.my-options .my-share{width:100%;font-size:1rem}
+@media (hover:hover){
+  .my-downloads:hover,.my-controls button:hover,.my-share:hover{background:var(--quiet)}
+}
+/* At large text settings, let the download hint run beneath both icons. */
+@container my (max-width:18em){
+  .my-header h1{font-size:1.2rem}
+  .my-header .my-profile{gap:.24rem;min-width:0}
+  .my-profile .avatar{width:2.25rem;max-width:11vw}
+  .my-header .my-profile>svg{width:.4rem;height:.23rem}
+  .my-header :is(.my-download-shortcut,.notify-bell){width:max(44px,1.7rem);height:max(44px,1.7rem)}
+  .my-header :is(.my-download-shortcut,.notify-bell)>svg{width:1rem;height:1rem}
+  .my-header .notify-count:not([hidden]){top:0;right:0;font-size:.52rem;min-width:.75rem;height:.75rem}
+  .my-downloads{padding:.5rem;grid-template-columns:.8rem minmax(0,1fr) .8rem;gap:.25rem}
+  .my-downloads strong{font-size:1rem}
+  .my-downloads span{grid-column:1/-1}
+}
+@media (forced-colors:active){
+  .my-header .my-profile>svg{background:transparent;clip-path:none;height:1rem}
+  .my-more span{forced-color-adjust:none;color:ButtonText}
+  .my-item progress{appearance:auto}
+}

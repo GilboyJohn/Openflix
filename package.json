@@ -1,0 +1,30 @@
+{
+  "name": "openflix",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.13"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "owner": "node owner.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:ui": "node --test --test-force-exit --test-concurrency=1 e2e/*.test.mjs",
+    "setup": "node owner.mjs setup",
+    "demo": "node tools/demo.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.1"
+  },
+  "dependencies": {
+    "jose": "6.3.1"
+  },
+  "description": "One library for every screen. Stream your own movies and shows from local disks and mounted network drives.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GilboyJohn/Openflix.git"
+  },
+  "license": "MIT"
+}

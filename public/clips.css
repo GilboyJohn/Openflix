@@ -1,0 +1,316 @@
+.clips-view{
+  --clip-bottom:0px;
+  --clip-height:calc(100vh - var(--header) - var(--clip-bottom));
+  padding-top:var(--header);
+  background:#0b0b0d;
+}
+@supports(height:100dvh){
+  .clips-view{--clip-height:calc(100dvh - var(--header) - var(--clip-bottom))}
+}
+@media(max-width:720px){
+  html:not(.tv) .clips-view{--clip-bottom:calc(65px + env(safe-area-inset-bottom))}
+}
+.clips-view+footer,.clips-status:empty,.clips:empty,.clip-response:empty,.clips::-webkit-scrollbar{display:none}
+.clips-status{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:var(--clip-height);padding:var(--gutter);text-align:center;gap:1rem;
+}
+.clips{
+  position:relative;height:var(--clip-height);overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none;
+}
+@media(prefers-reduced-motion:no-preference){
+  .clips{scroll-behavior:smooth}
+}
+.clip-slide{
+  display:grid;align-items:center;justify-content:center;
+  grid-template-columns:minmax(0,1fr) minmax(17rem,27vw);
+  gap:var(--gutter);padding:12px var(--gutter);
+  min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;
+}
+.clip-screen{
+  min-width:0;width:100%;max-width:calc((var(--clip-height) - 82px) * 16 / 9);
+  justify-self:center;
+}
+.clip-screen .preview-stage{
+  width:100%;min-height:200px;aspect-ratio:16/9;background:black;
+  margin-inline:auto;overflow:hidden;
+}
+.clip-screen .preview-stage>.svc-scene{background:black}
+.clip-screen .preview-stage.live>.svc-scene{visibility:hidden}
+.clip-screen .preview-stage img,.clip-screen .preview-video{object-fit:contain}
+/* Keep the entire frame on screen even when a browser toolbar, rotation or
+   fullscreen changes the available rectangle. The stage remains the tap
+   target. Small players retain space for the embed's own aspect fitting. */
+.clip-screen .preview-embed{margin:auto}
+@supports (width:1cqh) and (container-type:size){
+  .clip-screen .preview-stage{container-type:size}
+  .clip-screen .preview-embed{
+    width:min(100%,max(200px,100cqh * 16 / 9));
+    height:min(100%,max(200px,100cqw * 9 / 16));
+  }
+  .vertical .clip-screen .preview-embed{
+    width:min(100%,max(200px,100cqh * 9 / 16));
+    height:min(100%,max(200px,100cqw * 16 / 9));
+  }
+}
+.clip-slide.vertical{
+  grid-template-columns:minmax(0,min(54vw,max(380px,calc((var(--clip-height) - 82px) * .5625)))) minmax(17rem,27vw);
+}
+.vertical .clip-screen{max-width:none}
+.vertical .preview-stage{
+  aspect-ratio:9/16;
+  width:min(100%,max(200px,calc((var(--clip-height) - 82px) * .5625)));
+}
+.clip-response{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+  text-align:center;align-items:center;overflow:auto;background:#09090de8;
+  padding:10px;font-size:1rem;line-height:1.35;
+}
+.clip-response a{min-height:44px;display:flex;align-items:center}
+.clip-controls{
+  display:flex;min-height:54px;gap:6px;align-items:center;
+  color:#f1f1f1;font-size:clamp(.8rem,1vw,1.4rem);
+}
+.clip-controls .circle{background:transparent;flex:none;font-size:1.15em}
+.clip-controls .circle[aria-disabled=true]{cursor:progress;opacity:.65}
+@media(hover:hover){.clip-controls .circle:hover{background:var(--quiet)}}
+.clip-controls input{
+  flex:1;width:auto;min-width:0;min-height:44px;cursor:pointer;margin:0 4px;
+  padding:0;border:0;background:transparent;accent-color:var(--accent);
+}
+.clip-controls input:disabled{cursor:default}
+.clip-controls input:focus-visible{outline-offset:-2px}
+.clip-time,.clip-quality{font-variant-numeric:tabular-nums;white-space:nowrap}
+.clip-quality{color:var(--muted);min-width:5ch;text-align:center}
+.clip-time+.clip-quality{margin-left:4px}
+.clip-copy,.clip-description{min-width:0;overflow-wrap:anywhere}
+.clip-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.clip-copy h2{font-size:clamp(1.4rem,2.3vw,4rem);line-height:1.1}
+.clip-copy p{line-height:1.38}
+.clip-facts{font-size:clamp(.9rem,1vw,1.5rem);color:var(--muted);margin-top:.4em}
+.clip-copy>.clip-synopsis{
+  font-size:clamp(1rem,1.35vw,2rem);margin-top:1.1em;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;
+}
+.clip-copy>.clip-synopsis:empty{min-height:1px;margin-top:0}
+.clip-copy .actions{gap:10px}
+.clip-copy .primary{border-radius:40px;min-height:44px;padding:.6em 1.1em;gap:.35em}
+.clips-nav{display:flex;gap:8px;flex-shrink:0}
+.clips-nav .circle:first-child svg{transform:rotate(180deg)}
+.clips-nav button:disabled{opacity:.38}
+.clip-info p{margin-top:.75em}
+.tv .clips .circle{width:max(44px,3.8vw);height:max(44px,3.8vw);font-size:max(1rem,1.3vw)}
+.tv .clip-controls{min-height:max(54px,4.6vw)}
+.tv .clip-controls input{margin-inline:1vw}
+.tv .clip-copy .actions{gap:.6vw}
+.tv .clip-copy .primary{font-size:max(1rem,1.3vw)}
+
+/* Keep the entire video visible. YouTube fits landscape scenes inside the
+   portrait player. A rotated phone regains the wide format automatically. */
+@media(orientation:portrait),(max-width:600px) and (min-height:500px){
+  .clip-slide,.clip-slide.vertical{
+    display:flex;flex-direction:column;gap:4px;
+    padding:6px max(12px,env(safe-area-inset-left)) 10px;
+  }
+  .clip-screen,.vertical .clip-screen,.clip-copy{width:100%;max-width:36rem}
+  .clip-slide .preview-stage{
+    aspect-ratio:9/16;width:min(100%,max(200px,calc((var(--clip-height) - 228px) * .5625)));
+    max-height:max(200px,calc(var(--clip-height) - 228px));
+  }
+  .clip-controls{gap:3px;min-height:48px}
+  .clip-controls .circle{font-size:1rem}
+  .clip-copy h2{font-size:clamp(1.28rem,3.5vw,1.75rem)}
+  .clip-copy h2,.clip-copy p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clip-copy .clip-facts{font-size:.86rem;margin-top:2px}
+  .clip-copy>.clip-synopsis{margin-top:6px;font-size:.97rem;display:block}
+  .clip-copy .actions{margin-top:12px}
+}
+@media(orientation:portrait) and (max-height:680px){
+  .clip-slide .preview-stage{
+    width:min(100%,max(200px,calc((var(--clip-height) - 190px) * .5625)));
+    max-height:max(200px,calc(var(--clip-height) - 190px));
+  }
+}
+@media(max-width:360px){
+  .clip-controls .clip-quality{display:none}
+  .clip-copy .actions{gap:6px}
+  .clip-copy .primary{padding-inline:.75em}
+}
+@media(orientation:landscape) and (max-height:520px){
+  .clip-slide,.clip-slide.vertical{
+    grid-template-columns:minmax(0,1.5fr) minmax(12rem,1fr);
+    gap:16px;padding:4px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left));
+  }
+  .clip-screen{max-width:none}
+  .clip-slide .preview-stage{max-height:max(200px,calc(var(--clip-height) - 64px))}
+  .clip-copy h2{font-size:1.25rem}
+  .clip-heading{flex-wrap:wrap;gap:6px}
+  .clip-copy>.clip-synopsis{font-size:.94rem;line-height:1.28;margin-top:6px;-webkit-line-clamp:2}
+  .clip-facts{font-size:.84rem;margin-top:2px}
+  .clip-copy .actions{margin-top:10px;gap:6px}
+  .clip-copy .primary{padding-inline:.72em}
+  .clip-controls{gap:2px;min-height:48px}
+}
+@media(orientation:landscape) and (max-width:720px){
+  .clip-controls .clip-quality{display:none}
+}
+.clip-slide .clip-screen:fullscreen{
+  display:grid;grid-template-rows:minmax(0,1fr) auto;
+  width:100%;height:100%;max-width:none;padding-bottom:env(safe-area-inset-bottom);background:#000;
+}
+.clip-screen:fullscreen .preview-stage{width:100%;height:100%;max-height:none;aspect-ratio:auto}
+.clip-screen:fullscreen .clip-controls{padding-inline:max(12px,env(safe-area-inset-left))}
+
+/* The phone shell floats its dock over a full-height, vertically snapping
+   feed. Keep the transport and title inside the usable screen on rotation. */
+html:is([data-device=phone],[data-device=tablet]) .mobile-shell .clips-view{
+  --clip-height:100vh;background:black;padding:0;
+}
+@supports(height:100dvh){
+  html:is([data-device=phone],[data-device=tablet]) .mobile-shell .clips-view{--clip-height:100dvh}
+}
+.hand-clips{
+  --dock-gap:var(--mobile-nav-space,calc(5rem + env(safe-area-inset-bottom)));
+  --inset:max(14px,4.2vw,env(safe-area-inset-left),env(safe-area-inset-right));
+  --disc:clamp(72px,23vw,112px);
+  --target:clamp(44px,12.5vw,56px);
+  --rail-gap:clamp(.5rem,2vh,1.25rem);
+  --rail-base:calc(1rem + var(--disc) + var(--rail-gap));
+  --rail-right:calc(var(--inset) + (var(--disc) - var(--target)) / 2);
+  --read-height:calc(44px + 5.15rem);
+  --quiet-control:rgba(49,49,49,.58);
+}
+.hand-clips .clips-status{padding-bottom:var(--dock-gap)}
+.hand-clips .clip-slide{
+  position:relative;display:block;padding:0;height:100%;background:black;isolation:isolate;
+}
+.hand-clips .clip-screen:not(:fullscreen),.hand-clips .clip-copy{
+  position:absolute;inset:0 0 var(--dock-gap);width:100%;max-width:none;
+}
+.hand-clips .clip-screen:not(:fullscreen){display:flex;flex-direction:column;justify-content:space-between}
+.hand-clips .clip-copy{pointer-events:none}
+.hand-clips .clip-copy button{pointer-events:auto}
+.hand-clips .clip-screen:not(:fullscreen) .preview-stage{
+  width:100%;height:calc(100% - var(--read-height));max-height:none;
+  min-height:0;aspect-ratio:auto;cursor:pointer;touch-action:manipulation;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.hand-clips .clip-screen:not(:fullscreen) .preview-stage :is(.preview-video,.preview-embed){
+  inset:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  max-width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+  max-height:calc(100% - env(safe-area-inset-top));
+}
+.hand-clips .clip-response{padding:1rem calc(var(--target) + var(--rail-right) + .5rem) 1rem var(--inset)}
+.hand-clips .clip-description,.hand-clips .clip-screen:not(:fullscreen) .clip-controls{
+  margin-inline:var(--inset) calc(var(--inset) + var(--disc) + .55rem);
+}
+.hand-clips .clip-description{position:absolute;inset:auto 0 44px;display:grid;grid-template-columns:minmax(0,1fr);gap:.42rem}
+.hand-clips .clip-description h2,.hand-clips .clip-description p{
+  white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-wrap:nowrap;min-width:0;margin:0;
+}
+.hand-clips .clip-description h2{font-size:clamp(1.13rem,4.75vw,1.58rem);letter-spacing:-.025em;line-height:1.3}
+.hand-clips .clip-facts{font-size:clamp(.78rem,2.95vw,1rem);font-weight:650;color:var(--text)}
+.hand-clips .clip-summary{display:flex;align-items:center;gap:.1rem;font-size:clamp(.9rem,3.35vw,1.08rem)}
+.hand-clips .clip-synopsis{color:var(--muted)}
+.hand-clips .clip-more{font-weight:650;min-width:44px;min-height:44px;flex:none;margin-block:calc((1.38em - 44px)/2)}
+.hand-clips .clip-disc{
+  position:absolute;bottom:1rem;right:var(--inset);width:var(--disc);height:var(--disc);
+  border:1px solid var(--text);border-radius:50%;overflow:hidden;background:var(--quiet)
+}
+.hand-clips .clip-disc>svg{position:absolute;background:var(--veil);border-radius:50%;padding:.58rem;width:2.7rem;height:2.7rem}
+.hand-clips .clip-disc .svc-scene>svg{inset:0;margin:auto}
+.hand-clips .actions{position:absolute;right:var(--rail-right);bottom:var(--rail-base);margin:0;flex-direction:column;gap:var(--rail-gap)}
+.hand-clips .actions button,.hand-clips .clip-screen:not(:fullscreen) .clip-controls button,.hand-clips .clips-nav button{
+  width:var(--target);height:var(--target);background:var(--quiet-control);border-radius:50%;padding:0;
+  border:0;font-size:1.1rem;color:var(--text);
+}
+.hand-clips .actions button:active,.hand-clips .clip-controls button:active{background:var(--quiet)}
+.hand-clips .actions button[aria-pressed=true]{color:var(--ink);background:var(--text)}
+.hand-clips .actions .preference[aria-pressed=true] svg{fill:none}
+.hand-clips .clip-screen:not(:fullscreen) .clip-controls{
+  min-height:44px;gap:.65rem;justify-content:space-between;
+}
+.hand-clips .clip-screen:not(:fullscreen) .clip-controls button:not(.clip-full):nth-of-type(2){
+  position:absolute;right:var(--rail-right);bottom:calc(var(--rail-base) + 2 * (var(--target) + var(--rail-gap)));
+}
+.hand-clips .clip-screen:not(:fullscreen) .clip-controls button:not(.clip-full):first-child{
+  position:absolute;top:calc((100% - var(--read-height) - var(--target)) / 2);
+  left:calc((100% - var(--target)) / 2);
+}
+.hand-clips .clip-screen:not(:fullscreen) .clip-controls button[aria-label="Pause clip"]:not(:focus-visible){opacity:0}
+.hand-clips .clip-screen:not(:fullscreen) .clip-controls [aria-busy=true]{visibility:hidden}
+.hand-clips .clip-time{font-size:.82rem;color:var(--muted)}
+.hand-clips .clips-nav,.hand-clips .clip-screen:not(:fullscreen) :is(.clip-quality,.clip-full){
+  position:absolute;top:calc(.7rem + env(safe-area-inset-top));right:var(--inset);
+}
+.hand-clips .clips-nav{left:var(--inset);right:auto}
+.hand-clips .clip-screen:not(:fullscreen) .clip-quality{
+  right:calc(var(--inset) + var(--target) + .5rem);height:var(--target);display:grid;place-items:center;
+  font-size:.82rem;color:var(--text);text-shadow:0 1px 4px black;
+}
+/* Show navigation and quality when paused, in manual mode or on focus.
+   A single tap on the picture pauses the active scene. */
+.hand-clips .clip-slide:has(.clip-screen:not(:fullscreen) [aria-label="Pause clip"]):not(:has(:focus-visible))
+  :is(.clips-nav,.clip-quality,.clip-full){
+  opacity:0;
+}
+.hand-clips .clip-slide:has(.clip-screen:not(:fullscreen) [aria-label="Pause clip"]):not(:has(:focus-visible))
+  :is(.clips-nav button,.clip-full){pointer-events:none}
+.hand-clips .clip-controls input{
+  --track-size:3px;--knob:8px;--track:rgba(255,255,255,.38);
+  margin:0;appearance:none;-webkit-appearance:none;border-radius:0;touch-action:pan-y;
+}
+.hand-clips .clip-controls input::-webkit-slider-runnable-track{
+  height:var(--track-size);background:linear-gradient(to right,var(--text) var(--clip-played),var(--track) var(--clip-played));
+}
+.hand-clips .clip-controls input::-webkit-slider-thumb{
+  width:var(--knob);height:var(--knob);border:0;border-radius:50%;background:var(--text);
+  -webkit-appearance:none;appearance:none;margin-top:calc((var(--track-size) - var(--knob)) / 2);
+}
+.hand-clips .clip-controls input::-moz-range-track{height:var(--track-size);background:var(--track)}
+.hand-clips .clip-controls input::-moz-range-progress{height:var(--track-size);background:var(--text)}
+.hand-clips .clip-controls input::-moz-range-thumb{
+  width:var(--knob);height:var(--knob);border:0;border-radius:50%;background:var(--text);
+}
+.hand-clips .clip-controls input:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.hand-clips .clip-controls input:active{--knob:14px}
+@media(forced-colors:active){.hand-clips .clip-controls input{appearance:auto}}
+@media(orientation:landscape){
+  .hand-clips{
+    --panel:clamp(216px,36vw,450px);
+    --inset:max(12px,2.5vw,env(safe-area-inset-left),env(safe-area-inset-right));
+    --target:clamp(44px,7.5vh,56px);
+    --rail-gap:clamp(8px,1.5vw,20px);
+    --rail-base:calc(44px + 5.7rem);
+    --rail-right:calc(var(--inset) + 2 * (var(--target) + var(--rail-gap)));
+  }
+  .hand-clips .clip-screen:not(:fullscreen) .preview-stage{
+    width:calc(100% - var(--panel));height:100%;margin:0;
+  }
+  .hand-clips .clip-description,.hand-clips .clip-screen:not(:fullscreen) .clip-controls{
+    position:absolute;left:calc(100% - var(--panel));right:0;margin-inline:12px var(--inset);
+  }
+  .hand-clips .clip-screen:not(:fullscreen) .clip-controls{
+    position:static;align-self:flex-end;margin-top:-44px;
+    width:calc(var(--panel) - var(--inset) - 12px);
+  }
+  .hand-clips .clip-description h2{font-size:1.15rem}
+  .hand-clips .clip-description .clip-facts{font-size:.8rem}
+  .hand-clips .clip-description .clip-summary{font-size:.9rem}
+  .hand-clips .actions{flex-direction:row;right:var(--inset)}
+  .hand-clips .clip-screen:not(:fullscreen) .clip-controls button:not(.clip-full):nth-of-type(2){
+    bottom:var(--rail-base)
+  }
+  .hand-clips .clip-disc{
+    bottom:calc(var(--rail-base) + var(--target) + var(--rail-gap));
+    width:clamp(44px,calc(var(--clip-height) - var(--dock-gap) - var(--rail-base) - var(--target) - 2 * var(--rail-gap)),var(--disc));
+    height:auto;aspect-ratio:1;
+  }
+  .hand-clips .clip-screen:not(:fullscreen) .clip-controls button:not(.clip-full):first-child{
+    left:calc((100% - var(--panel) - var(--target)) / 2);top:calc((100% - var(--target)) / 2);
+  }
+  .hand-clips .clip-screen:not(:fullscreen) .clip-full{right:calc(var(--panel) + 12px)}
+  .hand-clips .clip-screen:not(:fullscreen) .clip-quality{right:calc(var(--panel) + var(--target) + 18px)}
+  .hand-clips .clip-response{padding:12px}
+}

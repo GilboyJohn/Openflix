@@ -1,0 +1,286 @@
+.loading-percent{font-variant-numeric:tabular-nums;font-weight:650;font-size:1.06rem}
+@media(max-height:480px){
+  .prepare{margin-top:60px}
+}
+.settings{width:min(570px,94vw)}
+.login-divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.9rem;margin:17px 0}
+.login-divider:before,.login-divider:after{content:"";flex:1;height:1px;background:var(--pale)}
+.google-button{width:100%;min-height:48px;padding:10px 12px;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:var(--small);font-size:1rem;font-weight:600;gap:10px}
+.google-button img{width:20px;height:20px;flex:none;object-fit:contain}
+.google-button:hover{background:#edefef}
+.google-device,.connect-panel{text-align:center;overflow-wrap:anywhere}
+.google-device .action[hidden]{display:none}
+.google-device .action,.connect-panel .google-choice{margin:12px auto}
+.google-device a.action{display:flex;align-items:center;justify-content:center;color:#fff;text-decoration:none}
+.google-device h2{padding-inline:40px;line-height:1.15;text-wrap:balance}
+.preferences [hidden]{display:none}
+.device-code,.connect-panel input{display:block;font-variant-numeric:tabular-nums;font-size:clamp(24px,6vw,36px);letter-spacing:.12em;line-height:1.5}
+.device-code{margin:12px auto;user-select:all}
+.connect-panel{width:min(100%,410px);padding:clamp(18px,5vw,34px);background:var(--surface);border-radius:16px}
+.connect-panel h1{font-size:clamp(22px,6vw,30px);letter-spacing:-.025em}
+.connect-panel p,.device-steps p{line-height:1.45;color:#dedee0;margin:12px 0}
+.connect-panel label{display:block;text-align:left;font-weight:600;margin:24px 0 8px}
+.connect-panel input{width:100%;border:1px solid #aaa;color:white;background:var(--quiet);text-align:center;border-radius:8px;padding:8px}
+.tv-entry .google-choice{width:min(100%,22em);margin:1vh 0 0}
+dialog p+.google-choice{margin-top:18px}
+.install-iphone{margin-top:10px;color:var(--text);font-weight:600;gap:8px}
+.admission:has(.install-iphone){padding-bottom:18px}
+.install-iphone svg{height:19px;width:19px}
+.install-help .install-icon{width:56px;height:56px;border-radius:12px;margin-bottom:18px}
+.install-help h2{padding-right:0;text-wrap:balance}
+.install-help .install-platform{font-size:.94rem;margin-top:8px}
+.install-help ol{padding-left:24px;margin:20px 0;line-height:1.55}
+.install-help li svg{display:inline-block;vertical-align:text-bottom;margin-right:4px;width:1.25em;height:1.25em}
+.install-help .install-address{display:block;overflow-wrap:anywhere;user-select:all}
+.install-help .subtle{margin-top:6px}
+.install-help .error{color:var(--error)}
+.install-help .error:empty+.action{margin-top:4px}
+.settings .install-setting{margin-top:14px}
+@media(max-width:570px){
+  dialog.install-help{border-radius:var(--big) var(--big) 0 0;width:100%;max-width:none;max-height:94vh;max-height:94dvh;margin:auto auto 0;padding:24px 22px max(22px,env(safe-area-inset-bottom))}
+}
+@media(max-height:630px){
+  .install-help .install-icon{display:none}
+  .install-help h2{padding-right:40px}
+  .install-help ol{margin:14px 0}
+  .install-help li+li{margin-top:8px}
+}
+.install-help li+li{margin-top:12px}
+.install-help li::marker{font-weight:700}
+.people .account-caption{max-width:40ch;margin:14px auto 0;color:var(--muted);font-size:.96rem}
+/* The four-digit profile lock shares the native PIN form with the TV keypad. */
+dialog.profile-lock{
+  width:100%;max-width:none;height:100%;max-height:none;margin:0;border-radius:0;
+  background:radial-gradient(ellipse 78% 110% at 50% 10%,var(--quiet),var(--surface) 56%,var(--bg));
+  padding:calc(68px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-left),env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom))
+}
+.profile-lock[open]{display:flex;flex-direction:column;align-items:center;gap:20px}
+.profile-lock .dismiss{width:clamp(44px,2vw,52px);height:clamp(44px,2vw,52px);top:calc(18px + env(safe-area-inset-top));right:calc(18px + env(safe-area-inset-right));background:var(--pale)}
+.profile-lock .dismiss svg{width:74%;height:74%;stroke-width:1.6}
+.profile-lock .dismiss:hover{background:#ffffff40}
+.profile-lock form{margin-top:max(0px,30vh - 68px);width:100%;position:relative}
+.lock-status{margin:0;font-size:clamp(1rem,.72vw,1.3rem)}
+.lock-prompt{font-size:clamp(1.65rem,1.96vw,3.5rem);line-height:1.2;font-weight:820;color:white;letter-spacing:-.028em;text-wrap:balance;margin:clamp(12px,.52vw,18px) auto clamp(24px,1.25vw,40px)}
+.profile-lock .digits{width:min(100%,clamp(246px,12.1vw,310px));max-width:none}
+.profile-lock .slots{gap:clamp(8px,.4vw,10px)}
+.profile-lock .slots span{height:clamp(68px,3.52vw,90px);border-radius:clamp(10px,.6vw,15px);background:#0005;border:1px solid #ffffff56}
+.profile-lock .digits:focus-within .slots .next{box-shadow:none;background:#0005;border-color:#fff9}
+.profile-lock .digits:focus-within .next:after{height:30%;width:1px;background:#ffffff9c}
+.profile-lock .action{width:auto;padding-inline:1.5em;border-radius:3em;background:white;color:var(--ink)}
+.profile-lock .action:hover{background:#ddd}
+.profile-lock form:has(.slots .next) .action{display:none}
+.forgot-pin{margin:auto 0 max(0px,16.5vh - 40px);min-height:44px;font-weight:700;font-size:clamp(1rem,.8vw,1.35rem);letter-spacing:-.02em}
+.forgot-pin:hover{text-decoration:underline}
+@media(max-height:670px),(max-width:720px){
+  .profile-lock form{margin-top:max(0px,20vh - 68px)}
+  .forgot-pin{margin-bottom:0}
+}
+@media(display-mode:standalone){.install-iphone{display:none}}
+/* PIN screens follow the usable height, including when the keyboard is open.
+   Keep a scroll fallback for enlarged text or unusually long messages. */
+#status.sr{position:fixed;inset:0 auto auto 0}
+@media(max-width:720px),(max-height:700px),(any-pointer:coarse){
+  @supports(container-type:size){
+    .gate:not(.tv-entry):has(.digits-8),dialog.profile-lock{
+      position:fixed;inset:var(--pin-top,0px) 0 auto;height:var(--pin-height,100dvh);
+      container:pin / size;overflow:auto;overscroll-behavior:none
+    }
+    body:has(.profile-lock[open]) .profiles{height:100dvh;overflow:clip}
+    dialog.profile-lock[open]{padding-block:0;gap:0}
+  }
+}
+@container pin (min-height:0px){
+  .center,.gate .top{padding-inline:max(var(--gutter),env(safe-area-inset-left),env(safe-area-inset-right))}
+  .center{min-height:100%;padding-block:calc(var(--header) + env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+  .gate .top{min-height:calc(var(--header) + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+  .profile-lock form{margin-top:max(calc(66px + env(safe-area-inset-top)),20cqh)}
+  .profile-lock .forgot-pin{margin-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@container pin (max-height:700px){
+  .top,.center{--header:54px}
+  .admission,.admission:has(.install-iphone){padding-block:18px}
+  .lock-mark{margin-bottom:10px}
+  .admission h1{font-size:1.65rem}
+  .lead{margin:8px auto 16px}
+  .action{min-height:48px;margin-top:14px}
+  .login-divider{margin-block:10px}
+  .install-iphone{margin-top:4px}
+  .error{margin-block:8px;line-height:1.3}
+  .admission:has(.error:not(:empty)) .lock-mark{display:none}
+  .slots span{min-height:44px}
+}
+@container pin (max-height:540px){
+  .top,.center{--header:48px}
+  .admission,.admission:has(.install-iphone){padding-block:12px}
+  .lock-mark,.login-divider,.lock-status{display:none}
+  .admission h1{font-size:1.4rem;margin-bottom:10px}
+  .lead{margin:0 auto 12px}
+  .slots span,.profile-lock .slots span{height:48px}
+  .action,.google-button{min-height:44px;margin-top:10px;padding-block:8px}
+  .error{margin-block:6px 0}
+  .profile-lock .dismiss{top:calc(8px + env(safe-area-inset-top))}
+  .profile-lock form{margin-top:max(calc(54px + env(safe-area-inset-top)),15cqh)}
+  .lock-prompt{margin:0 auto 14px;font-size:1.35rem}
+}
+@container pin (max-height:475px){
+  .lead{display:none}
+  .install-iphone{margin-top:0}
+}
+/* Keep alternate sign-in and installation next to the form in landscape. */
+@container pin (min-width:540px) and (max-height:475px) and (min-height:255px){
+  .admission:has(.google-button){
+    width:min(100%,710px);display:grid;grid-template-columns:1.15fr 1fr;
+    align-items:center;column-gap:20px;padding-inline:14px
+  }
+  .admission h1{grid-column:1/-1}
+  .admission form{grid-row:2/4}
+  .google-choice{grid-column:2}
+  .google-choice:last-child{grid-row:2/4}
+  .google-button{margin:0}
+}
+@container pin (max-height:405px) and (max-width:539px){
+  .install-iphone{display:none}
+}
+@container pin ((max-height:350px) and (max-width:539px)) or (max-height:290px){
+  .gate .top{display:none}
+  .center{padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)}
+  .profile-lock .forgot-pin{margin-bottom:env(safe-area-inset-bottom)}
+}
+@container pin (max-height:300px){
+  .profile-lock form{margin-top:calc(8px + env(safe-area-inset-top));padding-inline:40px}
+  .lock-prompt{font-size:1.05rem;margin-bottom:8px}
+  .admission,.admission:has(.install-iphone){padding-block:6px}
+}
+@container pin (max-height:254px){
+  .google-choice,.install-iphone,.forgot-pin{display:none}
+}
+@container pin (max-height:254px) and (min-width:490px){
+  form{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+  .lock-prompt,.error,.digits-4:has(.next){grid-column:1/-1}
+  .action{grid-area:2/2;margin-top:0}
+  .admission .action{grid-row:1}
+}
+@container pin (max-height:165px){
+  .admission:has(.error:not(:empty)) h1{display:none}
+}
+.settings h3{margin-top:28px}
+.settings .account-caption,.source{color:var(--muted);font-size:.93rem;margin:8px 0 14px}
+.settings [role=status]:empty{display:none}
+.preference-row,.stored-title,.listing,.services-link{display:flex;width:100%;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;border-top:1px solid var(--pale);text-align:left}
+.setting-copy,.service-intro{display:grid;gap:3px;overflow-wrap:anywhere}
+.setting-copy small,.service-intro span{color:var(--muted);font-size:.9rem}
+.activity-panel{width:min(610px,94vw);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.activity-panel h2{padding-right:44px}
+.activity-tools,.activity-source,.activity-position{display:flex;align-items:center;gap:.55rem}
+.activity-tools{flex-wrap:wrap;color:var(--muted);font-size:.9rem;gap:0}
+.activity-tools>span{margin-right:auto}
+.activity-tools .text-link{padding-inline:.45rem;color:var(--text);font-size:inherit}
+.activity-tools .text-link:last-child{min-width:44px}
+.activity-error{color:var(--error)}
+.activity-counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,4.6rem),1fr));gap:.65rem;margin:1rem 0}
+.activity-panel dt,.activity-state small,.activity-position,.activity-panel .activity-note{font-size:.9rem;color:var(--muted)}
+.activity-panel dd{margin:0;font-weight:700}
+.activity-counts dd{font-size:1.85rem;line-height:1.2}
+.activity-sessions{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--pale)}
+.activity-sessions li{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1rem;align-items:start;padding:1rem 0;border-top:1px solid var(--pale)}
+.activity-state{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;min-width:0}
+.activity-position{min-width:0}
+.activity-position progress{appearance:none;flex:1;min-width:0;width:0;height:4px;border:0;background:var(--quiet)}
+.activity-position progress::-moz-progress-bar{background:var(--accent)}
+.activity-position span{flex:none;white-space:nowrap}
+.activity-content h3{margin-top:1.5rem}
+.activity-daily{margin:.5rem 0}
+.activity-daily>div{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:.25rem 0}
+.activity-source{border-top:1px solid var(--pale);margin-top:1rem;padding-top:1rem;font-size:.95rem}
+@media(max-width:480px){
+  .activity-panel{padding-inline:18px}
+  .activity-tools>span{flex-basis:100%;margin-top:.4rem}
+  .activity-tools .text-link:first-of-type{padding-left:0;margin-right:auto}
+  .activity-sessions li{grid-template-columns:minmax(0,1fr);gap:.4rem}
+  .activity-sessions .setting-copy{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.35rem}
+}
+.switch-track{width:45px;height:26px;flex-shrink:0;border-radius:26px;background:#5e5f66;border:1px solid #aaa;padding:2px;transition:background-color var(--press)}
+.switch-track:after{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%;transition:transform var(--lift)}
+[aria-checked=true] .switch-track{background:var(--action);border-color:var(--accent)}
+[aria-checked=true] .switch-track:after{transform:translateX(19px)}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-block:18px 28px}
+.meter{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;min-width:0}
+.meter progress{width:100%;height:6px}
+.stored-title .text-link{margin:0;min-height:44px}
+.device-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.device-list{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.device-list .stored-title{padding-block:.7rem;gap:.6rem;flex-wrap:wrap}
+.device-list .text-link,.device-list .stored-title>small{flex:none}
+.device-list .text-link{color:var(--text);font-weight:600}
+.device-list .stored-title>small{color:var(--muted)}
+.device-list .setting-copy{min-width:0;flex:1 1 9rem}
+.email-access{width:min(590px,94vw)}
+.email-access,.invite-pin,.invite-revoke{overflow-wrap:anywhere}
+.email-access>p,.invite-pin p{font-size:.95rem;margin-top:14px}
+.email-access form{margin-block:22px 16px}
+.email-access label{display:block;font-weight:600;margin-bottom:8px}
+.email-access input:user-invalid{border-color:var(--error)}
+.invite-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.invite-actions input{flex:2 1 14rem}
+.invite-actions .action{width:auto;margin:0;min-height:52px;flex:1 0 auto;font-size:1rem}
+.invite-list{list-style:none;padding:0;margin:16px 0 0}
+.invite-list[aria-busy=true] button{opacity:.65;cursor:wait}
+.invite-list .stored-title{flex-wrap:wrap;gap:10px;padding-block:14px}
+.invite-list .setting-copy{min-width:0;flex:1 1 12rem}
+.invite-list .secondary{font-size:.95rem;min-height:44px;padding:10px 16px}
+.invite-list .text-link{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.invite-code{display:block;font-size:clamp(1.8rem,8vw,2.5rem);font-variant-numeric:tabular-nums;margin:18px 0;user-select:all;-webkit-user-select:all}
+.invite-pin .invite-actions{margin-top:18px}
+.invite-pin .invite-actions>*{flex:1 0 auto;text-align:center;font-size:1rem;padding-inline:14px}
+.invite-pin a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text)}
+.invite-pin [role=status]:empty,.email-access [role=status]:empty{margin:0}
+.owner-panel{width:min(570px,94vw);overflow-wrap:anywhere}
+.owner-panel h2{padding-right:46px}
+.owner-panel form>label,.owner-panel fieldset,.owner-panel h3{display:block;min-width:0;margin:20px 0 0;padding:0;border:0;font-weight:600}
+.owner-panel legend{padding:0 0 8px}
+.owner-panel form>label input,.owner-panel textarea{display:block;margin-top:8px;font-weight:400}
+.owner-panel textarea{font:inherit;font-weight:400;background:var(--quiet);border:1px solid var(--edge);border-radius:var(--small);color:inherit;width:100%;resize:vertical;padding:12px 16px}
+.owner-recipient{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--pale);cursor:pointer}
+.owner-recipient input{flex:none;width:21px;height:21px;min-height:0;margin:0;padding:0;accent-color:var(--action)}
+.owner-recipient small{font-weight:400}
+.owner-panel ul{list-style:none;margin:8px 0 0;padding:0;color:var(--muted)}
+.owner-panel ul li{padding-block:6px}
+.owner-panel .owner-body{white-space:pre-wrap;margin-top:8px}
+.owner-panel p:empty{margin:0}
+.laptop-storage{font-variant-numeric:tabular-nums}
+.laptop-storage form{margin-top:1.5rem}
+.laptop-storage meter{display:block;width:100%;height:.625rem;margin-top:.5rem;appearance:none;border:0;background:var(--quiet);border-radius:var(--small)}
+.laptop-storage meter::-webkit-meter-bar{border:0;background:var(--quiet)}
+.laptop-storage meter::-webkit-meter-optimum-value{background:var(--accent)}
+.laptop-storage meter::-moz-meter-bar{background:var(--accent)}
+.laptop-storage form p,.laptop-storage small{display:block;color:var(--muted);font-size:.94rem;margin-top:.45rem}
+.laptop-storage .limit-controls{display:flex;align-items:stretch;flex-wrap:wrap;gap:.75rem;margin-top:.75rem}
+.laptop-storage input{flex:2 1 8rem}
+.laptop-storage input:user-invalid{border-color:var(--error)}
+.laptop-storage .primary{flex:1 1 auto;min-width:0}
+@media(max-width:22em){
+  .device-list .text-link{padding-inline:0}
+}
+.services-link{border-block:1px solid var(--pale);padding:20px 4px;margin:0 0 26px}
+.home .services-link{margin:20px var(--gutter);width:calc(100% - 2 * var(--gutter))}
+.service-page{max-width:1000px}
+.filters,.page-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-block:16px}
+.filter,.request-title{padding:9px 16px;min-height:44px;line-height:1.25;background:var(--quiet);border-radius:30px;font-weight:600}
+@media (hover: hover) {
+  .services-link:hover,.preference-row:hover{background:#ffffff0b}
+  .filter:hover,.request-title:hover{background:#424246}
+}
+.filter[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.request-title[aria-pressed=true]{background:none;box-shadow:inset 0 0 0 1px #858585}
+.service-status{font-weight:700;margin-block:24px 10px;scroll-margin-top:var(--header)}
+.listing{gap:8px}
+.listing .primary,.listing .request-title{flex:none;border-radius:28px;font-size:.95rem}
+.account{max-height:92vh}
+@media(max-width:520px){
+  .listing{flex-wrap:wrap;gap:14px}
+  .listing .setting-copy{width:100%}
+  .filter{font-size:.9rem;padding-inline:12px}
+  .settings,.laptop-storage{padding:28px 18px}
+  .account{padding-block:22px}
+  .account>.avatar{width:52px;margin:14px auto}
+}

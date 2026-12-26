@@ -1,0 +1,18 @@
+.media-sources .source-overview,.media-sources .source-actions{
+  display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem
+}
+.media-sources .source-overview{justify-content:space-between;margin-top:1.25rem}
+.media-sources .source-summary{margin:0;font-variant-numeric:tabular-nums}
+.media-sources ul li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;padding-block:1rem;border-top:1px solid var(--pale)}
+.media-sources .setting-copy{flex:1 1 9rem;min-width:0}
+.media-sources strong,.media-sources .text-link{color:var(--text)}
+.media-sources .source-offline{color:var(--error)}
+.media-sources .text-link,.media-sources .primary,.media-sources .secondary{
+  font-size:.95rem;margin:0;min-height:2.75rem
+}
+.media-sources .primary,.media-sources .secondary{padding:.65rem 1rem}
+.media-sources form .source-actions{margin-top:1rem}
+.media-sources details{border-top:1px solid var(--pale);margin-top:.75rem}
+.media-sources summary{padding-block:.85rem;cursor:pointer;font-weight:600}
+.media-sources details p{margin:0 0 .75rem}
+.media-sources code{display:block;padding:.75rem;background:var(--quiet);border-radius:var(--small);margin-bottom:.75rem;user-select:all}
