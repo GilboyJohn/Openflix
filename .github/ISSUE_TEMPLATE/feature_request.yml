@@ -1,0 +1,27 @@
+name: Feature request
+description: Propose a viewer or owner workflow.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check existing requests first. Use fictional examples with no private media or device details.
+  - type: textarea
+    id: task
+    attributes:
+      label: What are you trying to do?
+      description: Describe the viewer or owner, device and current obstacle.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How would you know it worked?
+      description: Describe the smallest useful change and an example result.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds and limitations
+      description: Mention any existing workaround, accessibility need, offline constraint or permission that matters.

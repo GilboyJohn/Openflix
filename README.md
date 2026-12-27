@@ -1,10 +1,24 @@
-<p align="center"><img src="public/icon-192.png" width="76" height="76" alt=""></p>
+<p align="center"><img src="public/icon-192.png" width="88" height="88" alt="Openflix mark" /></p>
 <h1 align="center">Openflix</h1>
-<p align="center"><strong>No more juggling streaming subscriptions for movies you already own.</strong></p>
-<p align="center">Bring your drives together. Pick up where you left off on your phone, computer or TV.</p>
-<p align="center"><a href="#quickstart">Quickstart</a> · <a href="#try-the-demo">Try the demo</a> · <a href="docs/SOURCES.md">Connect a NAS</a> · <a href="docs/CUSTOMIZE.md">Customize</a> · <a href="CHANGELOG.md">Release notes</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
-<p align="center"><img src="https://github.com/GilboyJohn/Openflix/actions/workflows/verify.yml/badge.svg" alt="Verification status"> <img src="https://img.shields.io/badge/Node.js-24.13%2B-08745f" alt="Node.js 24.13 or newer"> <img src="https://img.shields.io/badge/license-MIT-08745f" alt="MIT license"></p>
-<p align="center"><img src="docs/preview.jpg" width="1100" alt="Openflix Home with the animated mountain landscape of Sage Valley and a row of six locally generated demo titles"></p>
+<p align="center"><strong>Browse movies from several drives in one library. Pick up where you left off on another screen.</strong></p>
+<p align="center">Run the server on your own computer and watch on a phone, browser or TV.</p>
+<p align="center">
+  <a href="https://github.com/GilboyJohn/Openflix/actions/workflows/verify.yml"><img src="https://github.com/GilboyJohn/Openflix/actions/workflows/verify.yml/badge.svg" alt="Verification status" /></a>
+  <a href="#quickstart"><img src="https://img.shields.io/badge/Node.js-24.13%2B-08745f?style=flat-square" alt="Node.js 24.13 or newer" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-08745f?style=flat-square" alt="MIT license" /></a>
+</p>
+<p align="center">
+  <a href="#quickstart"><strong>Quickstart</strong></a> ·
+  <a href="#try-the-demo">Try the demo</a> ·
+  <a href="docs/SOURCES.md">Connect a NAS</a> ·
+  <a href="docs/CUSTOMIZE.md">Customize</a> ·
+  <a href="CHANGELOG.md">Release notes</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+<p align="center">
+  <a href="docs/preview.jpg"><img src="docs/preview.jpg" width="1000" alt="Openflix Home features the mountain landscape of Sage Valley above the From Your Library row of demo titles." /></a><br />
+  <sub>The demo generates its own scenery. Try all six titles before connecting a drive.</sub>
+</p>
 
 Openflix is a self-hosted media server for your own movies, series and home videos. Point it at a local disk, an external SSD and a mounted NAS. Browse them together without copying every file first. There is no Openflix subscription, account portal or remote service required.
 
@@ -41,6 +55,17 @@ npm run demo
 
 The demo creates seven silent animations in a temporary library, including a two-episode series. Use the loopback URL and one-time PIN shown in the terminal, create a test profile, and search for **Horizons**. Press Ctrl+C to stop the demo and clean up its temporary library. The demo leaves your configured drives alone.
 
+### Choose an episode on a phone
+
+<p align="center">
+  <a href="docs/horizons.jpg"><img src="docs/horizons.jpg" width="285" alt="A phone-sized Horizons panel with Play, My List, Download an episode and two episode rows, Sandstone and First Frost." /></a><br />
+  <sub>Search for Horizons. Pick Sandstone or First Frost, or add the series to My List for later.</sub>
+</p>
+
+The demo runs on the host computer. To try the narrow layout there, reduce
+the width of the browser window. To watch from a second device, use the
+[private network setup](docs/CUSTOMIZE.md#other-screens-and-https).
+
 ## Inside the library
 
 | Feature | How it works |
@@ -71,6 +96,10 @@ npm run test:ui
 ```
 
 [Contributions](CONTRIBUTING.md) are welcome. Share your device and NAS compatibility results in [Discussions](https://github.com/GilboyJohn/Openflix/discussions). Remove names, addresses, media paths and credentials before posting.
+
+For a playback problem, [report the smallest failing example](https://github.com/GilboyJohn/Openflix/issues/new?template=bug_report.yml).
+For a new workflow, [suggest a feature](https://github.com/GilboyJohn/Openflix/issues/new?template=feature_request.yml).
+See the [review checklist](CONTRIBUTING.md#request-review) before opening a pull request.
 
 ## License
 

@@ -1,0 +1,47 @@
+name: Bug report
+description: Describe a library, playback or setup problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [existing issues](https://github.com/GilboyJohn/Openflix/issues) and report one problem at a time.
+        Keep PINs, cookies, addresses, private paths and personal media out of the report.
+        [Report a security concern privately](https://github.com/GilboyJohn/Openflix/security/advisories/new).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of Openflix?
+      options:
+        - Installation or documentation
+        - Profiles or devices
+        - Drive setup or indexing
+        - Browsing or playback
+        - Downloads or offline viewing
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What did you expect and what happened?
+      description: Include the impact and frequency. Label source-only observations and suspected causes.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Shortest steps you tried
+      description: A demo title, a synthetic clip or a link to the relevant instruction is enough. If it only happened once, describe the last actions you remember.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, host OS and viewing device
+      placeholder: Release or commit, OS, browser or TV version
+  - type: textarea
+    id: media
+    attributes:
+      label: Source and media details
+      description: Mention local disk or NAS, video container and codecs. Include only redacted excerpts or synthetic screenshots.
