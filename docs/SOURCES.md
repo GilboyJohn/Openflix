@@ -62,6 +62,15 @@ Shows/
       Tide Line S01E02 - The Landing.mp4
 ```
 
+If two titles have similar names, add a known TMDB ID in brackets to the movie filename or series folder before scanning. For example, these fictional entries use the same number in separate movie and TV catalogs.
+
+```text
+Movies/North [tmdb-42].mp4
+Shows/River [tmdb-42]/Season 1/S01E02 - Day.mp4
+```
+
+The tag is hidden from the display name. It helps match the right listing when the [optional title index](CUSTOMIZE.md#optional-services) is enabled. Duplicate and conflicting matches do not unlock playback. Tags alone never enable online discovery.
+
 Openflix checks the library every minute by default. A disconnected source shows **Offline** and keeps its last known metadata so cached titles can still play. Reconnect the drive and rescan to pick up changes. If a large scan takes longer than eight seconds, the next scan collects its results. A missing source does not remove the other libraries.
 
 Give the server account read-only access to the folders you intend to share. Keep server data and cache storage on a separate writable path. Inside a container, bind each media folder read-only and register its path **inside the container**. Use separate, persistent storage for the server data. Avoid broad mounts such as a home directory.

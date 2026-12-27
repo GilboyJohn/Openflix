@@ -10,6 +10,7 @@ export function enableRemote(back) {
     const layer=[...document.querySelectorAll('dialog[open]')].pop()||document.querySelector('#root');
     const video=layer.querySelector('video[controls]');
     const key=({37:'ArrowLeft',38:'ArrowUp',39:'ArrowRight',40:'ArrowDown',10009:'Back',13:'Enter'})[e.keyCode]||e.key;
+    if(key==='Escape'&&layer.matches('dialog[open]')&&!tv)return;
     if(key==='Back'||key==='Escape'){
       if(document.fullscreenElement)return;
       if(window.openflixBack())e.preventDefault();

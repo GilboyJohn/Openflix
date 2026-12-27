@@ -1,3 +1,4 @@
+import { titleIndex } from './lib/tmdb.mjs';
 import {serverSettings} from './lib/config.mjs';
 import http from 'node:http';
 import https from 'node:https';
@@ -33,7 +34,7 @@ import { moduleType,webRelease } from './lib/web-release.mjs';
 
 const root = fileURLToPath(new URL('.',import.meta.url));
 const assets=new Set(['index.html','robots.txt','tokens.css','style.css','app.js','remote.js','player.js','ui.js','signin.js','brand.svg','appearance.js','sources.js','sources.css','library.css',
-  'player.css','moments.js','moments.css','services.js','services.css','avatars.css','avatars.js','portrait-catalog.js','notifications.js','notifications.css',
+  'mobile-title.css','mobile-title.js','player.css','moments.js','moments.css','services.js','services.css','avatars.css','avatars.js','portrait-catalog.js','notifications.js','notifications.css',
   'offline.js','offline.html','offline.css','account.js','account.css','activity.js','updates.js','mobile.css','my-openflix.js','my-openflix.css',
   'previews.js','clips.js','clips.css','manifest.webmanifest','sw.js','icon-192.png','icon-512.png','filmwall.svg','fonts/display.woff2','fonts/sans.woff2']);
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff2':'font/woff2',
@@ -42,7 +43,7 @@ const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/ja
 const robots='noindex, nofollow, nosnippet, noimageindex, noarchive';
 const contentPolicy="default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; frame-src https://www.youtube-nocookie.com/embed/; object-src 'none'; style-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types openflix-worker";
 // Automatic catalog, preview and inbox refreshes must not extend a profile grant.
-const interactions=new Set(['play','progress','list','like','search','request','settings','devices/remove','portrait','notifications/read','release'].map(action=>'POST /api/'+action));
+const interactions=new Set(['play','progress','list','like','search','request','reminder','settings','devices/remove','portrait','notifications/read','release'].map(action=>'POST /api/'+action));
 const send=(res,body,status=200)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify(body));
 const readCookie=(req,name)=>req.headers.cookie?.split(/;\s*/).find(c=>c.startsWith(name+'='))?.slice(name.length+1)||'';
 // Waiting is optional and bounded. Do not hold a cache lock while the file
@@ -88,7 +89,7 @@ async function file(req,res,path,snapshot,contentType) {
 }
 
 export async function createApp({home=defaultHome,library,origin=process.env.OPENFLIX_ORIGIN,cacheOptions={},tls,localAccess=false,scanSeconds=60,
-  highlightFeeds=false,googleClient,onlineMedia=false,weeklyFeeds=false}={}) {
+  highlightFeeds=false,googleClient,onlineMedia=false,weeklyFeeds=false,tmdb=false}={}) {
   if(tls && !origin) throw Error('Set OPENFLIX_ORIGIN for HTTPS.');
   if (origin && (new URL(origin).protocol!=='https:' || origin!==new URL(origin).origin)) throw Error('Set OPENFLIX_ORIGIN to the exact HTTPS origin, without a trailing slash.');
   // Freeze the web release at startup so ongoing source edits cannot change a
@@ -103,12 +104,13 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
   // Keep a separate SQLite transaction open for this process only. A second
   // launch must not sweep another server's unfinished .part files.
   const lock=new DatabaseSync(join(home,'instance.sqlite'));
-  let trends,scenes,cache,refreshing,quota,providers,prefs,mail,serviceMedia,warmer;
+  let index,trends,scenes,cache,refreshing,quota,providers,prefs,mail,serviceMedia,warmer;
   const sources=createSources(home,()=>refresh(true));
   async function refresh(again=false){
     if(refreshing)return again?refreshing.then(()=>refresh()):refreshing;
     const inventory=scanFolders(home,{persist:true}).then(({titles,counts})=>({next:loadLibrary(home,library,titles),counts}));
     refreshing=inventory.then(({next,counts})=>{
+      if(index)next.bindCatalog(row=>index.identify(row,trends.get(row.id)),index.ambiguous);
       if(onlineMedia)for(const t of next.catalog){
         const tags=next.tagged.get(t.id);
         if(!t.fromFolder&&t.description&&!tags)continue;
@@ -118,8 +120,10 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
       }
       // Only unlocked viewers receive this revision. Hash public metadata,
       // never paths, file contents, or private viewing history.
-      next.revision=createHash('sha256').update(JSON.stringify([next.catalog,trends.snapshot().updated])).digest('hex').slice(0,24);
+      next.revision=createHash('sha256').update(JSON.stringify([next.catalog,trends.snapshot().updated,index?.info?.date])).digest('hex').slice(0,24);
       next.byId=new Map(next.catalog.map(t=>[t.id,t]));
+      mail.reconcileRequests(next);
+      mail.reconcileReminders(next.byId);
       lib=next;
       return counts;
     }).finally(()=>{refreshing=null;});
@@ -127,23 +131,30 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
   }
   try {
     lock.exec('BEGIN EXCLUSIVE');
+    prefs=preferences(store);
+    mail=notifications(store);
     providers=openProviders(home);
+    const linkIndex=()=>index?.link(providers.listings(),id=>trends.get(id));
     trends=createTrends(home,providers,{teaser:row=>promos?.teaser(row),onUpdate(snapshot){
       providers.setTrends(snapshot);
+      linkIndex();
       warmer?.refresh(snapshot);
       return refresh();
     }});
     if(trends.snapshot().updated)providers.setTrends(trends.snapshot());
+    if(tmdb){
+      index=titleIndex(home,{onUpdate(){linkIndex();return refresh(true);}});
+      linkIndex();
+    }
     scenes=createScenes(home,trends);
     cache=await createCache({dir:join(home,'cache'),...cacheOptions,
       ...(import.meta.main&&process.platform==='win32'?{scanFile}:{})});
     await refresh();
     quota=createQuota(store,cache,()=>lib);
-    prefs=preferences(store);
-    mail=notifications(store);
     serviceMedia=serviceAssets(home,providers);
   } catch(error) {
     scenes?.close();providers?.close();trends?.close();lock.close();store.close();
+    await index?.close();
     await cache?.close();
     if(error.errcode===5)throw Error('Openflix is already running for this data directory.');
     throw error;
@@ -168,11 +179,11 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
     const items=await serviceMedia.decorate(rows);
     return items.map(item=>{
       const local=item.playableId&&lib.byId.get(item.playableId);
-      return describe(promos?{...item,mediaId:item.id}:item,local);
+      return describe(promos&&!item.id.startsWith('db-')?{...item,mediaId:item.id}:item,local);
     });
   }
   if(highlightFeeds)highlights.start();
-  if(weeklyFeeds){trends.start();scenes.start();}
+  if(weeklyFeeds){trends.start();scenes.start();index?.start();}
   function listed(rows,requested){
     return lib.matchResults(rows).map(r=>({...r,requested:requested.has(r.id)}));
   }
@@ -208,7 +219,9 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
     const batches=[],missing=[];
     pages.forEach((p,i)=>p.status==='fulfilled'?batches.push(p.value):missing.push(services[i].id));
     if(!batches.length)fail(503,'Could not load the title rows. Try again.');
-    return {revision,batches,missing};
+    const popular=index?.popular(kind,limit);
+    if(popular)popular.results=await decorateMedia(listed(popular.results,requested));
+    return {revision,batches,missing,popular};
   }
   function libraryMatches({provider='all',kind='all',q=''}){
     const term=fold(q);
@@ -216,14 +229,16 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
     return lib.catalog.filter(t=>{
       if(kind!=='all'&&t.kind!==kind)return false;
       const matches=label=>label&&fold(String(label)).includes(term);
+      if(String(t.tmdbId??'')===term)return true;
       if(![t.title,t.year,t.genre].some(matches)&&!t.episodes?.some(e=>matches(e.title)))return false;
       const entry=providers.identify(t);
       return !(entry&&(matches(entry.title)||String(entry.year)===term)&&lib.matchResults([entry])[0].playableId===t.id);
     }).map(t=>t.id);
   }
   function listing(profile,id){
-    const item=providers.get(id)??highlights.get(id);
-    if(item||typeof id!=='string'||!/^(?:ph-\d{1,15}|jw-[ms]-\d{1,12}|tt\d{7,12}|Q\d{1,12})$/.test(id))return item;
+    if(typeof id!=='string'||id.length>40)return;
+    const item=providers.get(id)??index?.get(id)??highlights.get(id);
+    if(item||typeof id!=='string'||!/^(?:db-[ms]-[1-9]\d{0,8}|ph-\d{1,15}|jw-[ms]-\d{1,12}|tt\d{7,12}|Q\d{1,12})$/.test(id))return item;
     // A saved request can outlive the chart. Only its owner may retrieve it.
     const saved=store.get('SELECT id,title,year,kind FROM title_requests WHERE profile=? AND id=?',profile,id);
     return saved&&{...saved,providers:id.startsWith('ph-')?['netflix']:[]};
@@ -290,7 +305,11 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
     const s=currentSession();
     const state=(session=s)=>{
       const result=prefs.state(store.state(session));
-      result.discovery=!!(weeklyFeeds||onlineMedia||highlightFeeds);
+      result.discovery=!!(weeklyFeeds||onlineMedia||highlightFeeds||index);
+      if(result.step==='home'){
+        result.reminders=mail.reminders(result.active);
+        result.titleIndex=!!index;
+      }
       if(secure&&google)result.google=google.describe(session);
       return result;
     };
@@ -413,14 +432,18 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
     if(interactions.has(route))res.once('finish',()=>{
       if(res.statusCode<300)store.touch(s);
     });
-    if (route==='GET /api/notifications') return send(res,mail.inbox(s));
+    if (route==='GET /api/notifications') return send(res,mail.inbox(s,store.isOwner(s)));
     if (route==='GET /api/devices') return send(res,store.accountDevices(s));
     if (route==='POST /api/devices/remove') {
       if(data.confirm!==true||typeof data.id!=='string'||!/^[a-f0-9]{16}$/.test(data.id))
         fail(400,'Choose a device and confirm its removal.');
       return send(res,store.removeDevice(s,data.id));
     }
-    if (route==='POST /api/notifications/read') return send(res,mail.read(s,data.id));
+    if (route==='POST /api/notifications/read') return send(res,mail.read(s,data.id,store.isOwner(s)));
+    if(route==='POST /api/reminder'){
+      store.limit('reminder-'+s.active,60,60000);
+      return send(res,mail.reminder(s,data,lib.byId));
+    }
     if (route==='POST /api/portrait') {
       store.picture(s,data.avatar);
       return send(res,state());
@@ -492,21 +515,23 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
            data.limit!==14||data.q||data.offset)fail(400,'Choose a valid Home category.');
         return send(res,await homeRows(data.kind,requested));
       }
-      const page=providers.search(data,data.q?highlights.ranked(lib,requested):[]);
+      const supplement=data.q?highlights.ranked(lib,requested):[];
+      const base=providers.search(data,supplement);
+      const page=index?await index.search(data,base,offset=>providers.search({...data,offset},supplement)):base;
       const results=listed(page.results,requested);
       const extra=data.shelves===true?{
         chartRegion:trends.snapshot().shelves.find(s=>s.provider===data.provider)?.region,
         top:await shelf(data.provider,data.kind,'top',page.limit,requested),
         latest:await shelf(data.provider,data.kind,'latest',page.limit,requested)
       }:{};
-      return send(res,{...page,...extra,libraryIds:libraryMatches(data),revision:lib.revision,
+      return send(res,{...page,...extra,libraryIds:libraryMatches(data).filter(id=>!results.some(row=>row.playableId===id)),revision:lib.revision,
         results:await decorateMedia(highlights.decorate(results)),services:providers.list()});
     }
     if (route==='POST /api/request'){
       const item=listing(s.active,data.id);
       if(!item||typeof data.want!=='boolean')fail(400,'Choose a listing.');
       store.limit('request-'+s.household,30,60000);
-      prefs.request(s.active,item,data.want);
+      if(prefs.request(s.active,item,data.want))mail.reconcileRequests(lib);
       return send(res,{requested:data.want});
     }
     if(route==='GET /api/requests'){
@@ -529,9 +554,33 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
         charts,highlightsPending:highlights.pending,...availability});
     }
     if (lib.assets.has(path)&&!post) return file(req,res,lib.assets.get(path));
-    if (route==='POST /api/like') {
-      if (!lib.titles.has(data.id)) fail(400,'Choose a title.');
-      store.rate(s.active,data.id,data.liked,data.rating);
+    // A listing and a library file can have the same ID. Keep the two
+    // namespaces separate, and never resolve a private free-text request as art.
+    const catalogKey=id=>typeof id==='string'&&
+      /^catalog:(?:db-[ms]-[1-9]\d{0,8}|ph-\d{1,15}|jw-[ms]-[1-9]\d{0,11}|tt\d{7,12}|Q[1-9]\d{0,11})$/.test(id);
+    if (route==='POST /api/saved-listings') {
+      if(!Array.isArray(data.ids)||!data.ids.length||data.ids.length>48||!data.ids.every(catalogKey))
+        fail(400,'Choose up to 48 saved listings.');
+      store.limit('saved-listings-'+s.household,180,60000);
+      const ids=[...new Set(data.ids)];
+      const slots=ids.map(()=>'?').join(',');
+      const owned=new Set(store.all(`SELECT title FROM saved WHERE profile=? AND title IN (${slots})
+        UNION SELECT title FROM likes WHERE profile=? AND title IN (${slots})`,
+        s.active,...ids,s.active,...ids).map(row=>row.title));
+      const rows=ids.filter(id=>owned.has(id)).map(id=>listing(s.active,id.slice(8))).filter(Boolean);
+      const results=await decorateMedia(highlights.decorate(listed(rows,prefs.requests(s.active))));
+      if(currentSession()?.active!==s.active)fail(401,'Unlock a profile to continue.');
+      return send(res,{results});
+    }
+    if (route==='POST /api/like'||route==='POST /api/list') {
+      const {id}=data;
+      if(!lib.titles.has(id)&&!(catalogKey(id)&&listing(s.active,id.slice(8))))fail(400,'Choose a title.');
+      if(route==='POST /api/like')store.rate(s.active,id,data.liked,data.rating);
+      else{
+        if(typeof data.saved!=='boolean')fail(400,'Choose a title.');
+        if(data.saved)store.run('INSERT OR REPLACE INTO saved VALUES(?,?,?)',s.active,id,Date.now());
+        else store.run('DELETE FROM saved WHERE profile=? AND title=?',s.active,id);
+      }
       return send(res,state());
     }
     if (route==='POST /api/previews') {
@@ -549,12 +598,6 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
       const item=lib.media.get(path.slice(9));
       if (!item) fail(404,'Preview not found.');
       return servePreview(home,item,userCache,req,res);
-    }
-    if (route==='POST /api/list') {
-      if (!lib.titles.has(data.id)||typeof data.saved!=='boolean') fail(400,'Choose a title.');
-      if (data.saved) store.run('INSERT OR REPLACE INTO saved VALUES(?,?,?)',s.active,data.id,Date.now());
-      else store.run('DELETE FROM saved WHERE profile=? AND title=?',s.active,data.id);
-      return send(res,state());
     }
     if (path.startsWith('/media/')&&!post) {
       const item=lib.media.get(path.slice(7));
@@ -597,6 +640,7 @@ export async function createApp({home=defaultHome,library,origin=process.env.OPE
     send(res,{error:err.status?err.message:'The server could not finish your request.'},err.status||500);
   }));
   return {store,server,cache,refresh,async close(){
+    await index?.close();
     highlights.close();
     scenes.close();
     trends.close();
@@ -624,7 +668,7 @@ if (import.meta.main) {
   const tls=cert?{cert:await readFile(cert),key:await readFile(key),minVersion:'TLSv1.2'}:undefined;
   const discovery=process.env.OPENFLIX_DISCOVERY==='1';
   process.umask(0o077);
-  const app=await createApp({...serverSettings(),tls,onlineMedia:discovery,weeklyFeeds:discovery,highlightFeeds:discovery});
+  const app=await createApp({...serverSettings(),tls,tmdb:discovery&&process.env.OPENFLIX_TMDB==='1',onlineMedia:discovery,weeklyFeeds:discovery,highlightFeeds:discovery});
   app.server.once('error',err=>{
     console.error(err.code==='EADDRINUSE'?'This port is already in use. Check for a running Openflix server.':'Cannot start the listener. Check the host and port.');
     process.exitCode=1;app.close();

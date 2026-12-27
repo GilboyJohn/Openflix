@@ -287,6 +287,7 @@ function stop(){
   active=null;
   controller.abort();
   clearTimeout(timeout);
+  stage.querySelector('.preview-time')?.remove();
   dispose?.();
   stage.classList.remove('live');
   buttons.remove();
@@ -328,6 +329,8 @@ function activate(stage){
     return true;
   }
   let offset=0,kind,finished=false,pending=false;
+  const timeline=stage.closest('.mobile-detail')?el('progress',{cls:'preview-time',max:18,value:0,'aria-hidden':'true'}):null;
+  if(timeline)stage.append(timeline);
   function finish(){
     if(owner!==active||finished)return;
     finished=true;video.pause();
@@ -359,6 +362,10 @@ function activate(stage){
   };
   video.onpause=()=>{if(owner===active&&!finished)label(toggle,'Resume preview','play');};
   video.ontimeupdate=()=>{
+    if(timeline){
+      timeline.max=Math.min(18,video.duration-offset)||18;
+      timeline.value=Math.max(0,video.currentTime-offset);
+    }
     if(video.currentTime>=offset+18)finish();
     else if(!finished&&video.webkitAudioDecodedByteCount>0)sound.hidden=false;
   };
