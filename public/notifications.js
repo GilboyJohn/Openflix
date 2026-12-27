@@ -6,7 +6,7 @@ export function stopNotifications(){
   stop=undefined;
 }
 
-function bellIcon(){
+export function bellIcon(){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 24 24');
   svg.setAttribute('aria-hidden','true');
@@ -40,7 +40,7 @@ export function notificationButton(api,viewer){
       status.textContent='';
       if(changed)render();
     }
-    if(arrived)announce(unread+' unread '+(unread===1?'notification':'notifications')+' from your administrator.');
+    if(arrived)announce(unread+' unread '+(unread===1?'notification':'notifications')+'.');
   }
   async function load(){
     if(!current()||document.hidden||busy)return;
@@ -80,7 +80,7 @@ export function notificationButton(api,viewer){
       action.dataset.note=item.id;
       list.append(el('li',{},action));
     }
-    panel.replaceChildren(items.length?list:el('p',{},'No messages yet. Updates from your administrator will appear here.'));
+    panel.replaceChildren(items.length?list:el('p',{},'No messages yet. Library updates and reminders will appear here.'));
     if(focused)([...list.querySelectorAll('button')].find(b=>b.dataset.note===focused)||dialog.querySelector('.dismiss')).focus({preventScroll:true});
   }
   async function detail(item){

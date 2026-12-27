@@ -3,6 +3,17 @@
   .prepare{margin-top:60px}
 }
 .settings{width:min(570px,94vw)}
+.app-update:modal{overscroll-behavior:contain}
+.app-update::backdrop{overflow:hidden;overscroll-behavior:contain}
+.app-update h1{font-size:clamp(1.65rem,2.6vw,2rem)}
+.app-update .account-caption{margin:14px 0 24px;font-size:1.05rem;line-height:1.5}
+.update-actions{display:flex;flex-wrap:wrap;gap:14px;justify-content:flex-end}
+.update-actions button{flex:1 0 auto;padding-inline:1em}
+.update-actions .primary{background:var(--accent)}
+.update-actions .primary:hover{background:var(--text)}
+.update-actions [aria-disabled=true]{cursor:progress}
+.tv .app-update{width:min(36em,92vw)}
+.tv .app-update .account-caption{font-size:1.25em}
 .login-divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:.9rem;margin:17px 0}
 .login-divider:before,.login-divider:after{content:"";flex:1;height:1px;background:var(--pale)}
 .google-button{width:100%;min-height:48px;padding:10px 12px;background:#fff;color:#1f1f1f;border:1px solid #747775;border-radius:var(--small);font-size:1rem;font-weight:600;gap:10px}

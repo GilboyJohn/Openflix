@@ -100,9 +100,10 @@ async function films(home,tool,signal){
     await copyFile(source,join(previews,id+'.mp4'));
     titles.push({id,title,description,year:2026,genre:'Animation',art:'/art/'+id+'.jpg',height:720,source});
   }
+  for(const film of titles)film.collection='Landscapes';
   const episodes=titles.splice(-2).map((film,i)=>({...film,season:1,episode:i+1}));
-  titles.push({id:'horizons',title:'Horizons',description:'Two seasons of light, from desert gold to winter blue.',
-    year:2026,genre:'Animation',art:episodes[0].art,episodes});
+  titles.push({id:'horizons',title:'Horizons',description:'Two episodes, from desert gold to winter blue.',
+    year:2026,genre:'Animation',art:episodes[0].art,limitedSeries:true,episodes});
   return titles;
 }
 

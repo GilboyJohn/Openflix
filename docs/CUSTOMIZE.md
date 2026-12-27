@@ -68,6 +68,8 @@ For curated entries, place a private `catalog.json` array inside `OPENFLIX_HOME`
 ]
 ```
 
+The title pages also accept a positive numeric `tmdbId`, a short `maturity` label, a `collection` name and lists of names for `cast`, `directors` and `creators`. Use `limitedSeries: true` on a series. Each episode can supply its own description, running time in `minutes` and authorized artwork. Only include details and format labels you can verify.
+
 Remove fields for missing files. Supply a dedicated preview in `OPENFLIX_HOME/previews/harbor.mp4`. Use trusted local sources. The operator catalog can point to absolute files and HTTPS media URLs outside the browser's drive selector, so restrict write access to the operator.
 
 ## Other screens and HTTPS
@@ -80,5 +82,7 @@ For direct TLS set `OPENFLIX_BIND` to the listening IP and supply `OPENFLIX_CERT
 
 - **Google sign-in** requires HTTPS. Create your own Web application OAuth client with the exact `/auth/google/callback` redirect at your origin. Store its downloaded JSON privately as `OPENFLIX_HOME/google-oauth.json`. Only an approved or linked guest identity can sign in this way. Owner pairing stays on the host.
 - **Discovery** is off by default. Set `OPENFLIX_DISCOVERY=1` to enable third-party charts, title matching, metadata, artwork and optional embedded previews. Integrations include JustWatch, Netflix Tudum, TVmaze, Wikidata, Cinemeta, MetaHub and YouTube. Some charts use the Philippines region. Coverage and availability depend on those services. Server lookups can disclose title identifiers to providers. An embedded video connects the viewer to its host. Enable these features only where permitted.
-- **Notifications** appear in the app. Email invitations are prepared locally for the owner to send. Openflix has no bundled mail account or SMTP secret.
+- **TMDB title search** is a second opt-in. Set both `OPENFLIX_DISCOVERY=1` and `OPENFLIX_TMDB=1` before starting the server. The host downloads TMDB’s daily movie and TV ID exports and builds a local search index in `OPENFLIX_HOME/tmdb.sqlite`. Allow extra disk space for the index and its replacement during updates. The first build may take a while. Once ready, search by title or numeric ID. Results are metadata. They contain no movie or episode files. Only enable this option if your use is permitted by the provider. This product uses the TMDB API but is not endorsed or certified by TMDB.
+- **Requests and reminders** appear under the bell. You receive a receipt for your request and another update when the library can match it. Only an unlocked owner can review incoming requests from guest households. Choose **Set Reminders** on a local series to follow new episodes for the active profile. On desktop, use **Episode reminders**. Turn it off with the same control.
+- **Invitations** are separate from in-app alerts. Email invitations are prepared locally for the owner to send. Openflix has no bundled mail account or SMTP secret.
 - **Updates** are served from your installation. Review changes, update the host checkout and lockfile dependencies, and restart the process. Devices check for the new app version and can use **Settings → Check for updates**.

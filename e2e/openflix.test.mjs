@@ -3,25 +3,15 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
 import { createApp } from '../server.mjs';
 
-export async function pair(page,app,url){
-  const pin=app.store.setup();
-  await page.goto(url);
-  await page.locator('input[name=pin]').fill(pin);
-  await page.locator('form .action').click();
-  await page.locator('.viewer.add').click();
-  await page.locator('#profile-name').fill('Alex');
-  await page.locator('dialog [name=pin]').fill('9027');
-  await page.locator('dialog .action').click();
-  await page.locator('.cinema').waitFor();
-}
+import { pair,launchBrowser } from './session.mjs';
 
 test('local setup, source manager, device preferences, refresh and TV entry',async t=>{
   const home=await mkdtemp(join(tmpdir(),'openflix-ui-'));
-  let app,browser;
+  let app,browser,page;
   t.after(async()=>{
+    await page?.close().catch(()=>{});
     await browser?.close();
     await app?.close();
     await rm(home,{recursive:true,force:true,maxRetries:5});
@@ -29,8 +19,8 @@ test('local setup, source manager, device preferences, refresh and TV entry',asy
   app=await createApp({home,origin:null});
   await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));
   const url='http://127.0.0.1:'+app.server.address().port;
-  browser=await chromium.launch({channel:process.env.OPENFLIX_TEST_CHANNEL||undefined});
-  const page=await browser.newPage({reducedMotion:'reduce'});
+  browser=await launchBrowser();
+  page=await browser.newPage({reducedMotion:'reduce'});
   page.setDefaultTimeout(6500);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));

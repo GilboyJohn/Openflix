@@ -552,14 +552,15 @@ function withDownloads(open){
   },[el('p',{cls:'lead'},'Enter your 4-digit profile PIN to unlock downloads on this device.')]));
   d.querySelector('input').focus();
 }
-function transferDialog(t,item,api){
+function transferDialog(t,first,api,queue=[first]){
   const d=modal('Download to this device','download-progress',()=>controller.abort());
   const controller=new AbortController();
   const status=el('p',{role:'status'},'Checking storage…');
   const progress=el('progress',{max:1,'aria-label':'Download progress'});
   const finish=btn('Cancel',()=>d.close(),'subtle');
   const help=smallNotice();
-  d.append(el('p',{cls:'download-name'},display(t,item)),progress,status,help,finish);
+  const name=el('p',{cls:'download-name'},display(t,first));
+  d.append(name,progress,status,help,finish);
   const update=(phase,bytes,total)=>{
     if(total)progress.value=bytes/total;
     else progress.removeAttribute('value');
@@ -573,7 +574,26 @@ function transferDialog(t,item,api){
     saving=controller;
     await cleanup();
     await revalidate(session);
-    const conflict=downloadConflict(session,await all('copies'),downloadTitle(t,item));
+    let skipped=false;
+    for(const [index,item] of queue.entries()){
+      if(!d.open||session!==access)return;
+      const copies=await all('copies');
+      if(queue.length>1){
+        name.textContent=(index+1)+' / '+queue.length+' · '+display(t,item);
+        if(copies.some(row=>owner(row)===owner(session)&&row.media===item.id&&!expired(row)&&!row.pending))continue;
+        status.textContent='Checking storage…';
+        progress.removeAttribute('value');
+      }
+      if(await saveOne(item,copies))skipped=true;
+    }
+    if(!d.open||session!==access)return;
+    if(queue.length>1)name.textContent=t.title;
+    progress.value=1;
+    status.textContent=skipped?'Video saved. Some subtitle tracks were missing or over 1 MB.':'Saved. Open Downloads to watch offline.';
+    finish.replaceWith(btn('Done',()=>d.close(),'primary'));
+  }
+  async function saveOne(item,copies){
+    const conflict=downloadConflict(session,copies,downloadTitle(t,item));
     if(conflict)throw Error(conflict);
     if(!d.open||session!==access)return;
     let job=await api('play',{id:item.id,offline:true});
@@ -587,9 +607,7 @@ function transferDialog(t,item,api){
     if(job.state!=='ready')throw Error(job.error||'This video is unavailable.');
     const report=(bytes,total)=>update('Saving to this device',bytes,total);
     report(0,job.bytes);
-    const skipped=await transfer(session,t,item,job,controller.signal,report);
-    status.textContent=skipped?'Video saved. Some subtitle tracks were missing or over 1 MB.':'Saved. Open Downloads to watch offline.';
-    finish.replaceWith(btn('Done',()=>d.close(),'primary'));
+    return transfer(session,t,item,job,controller.signal,report);
   }
   save().catch(error=>{
     if(!d.open)return;
@@ -604,6 +622,19 @@ function downloadIcon(){
   const svg=icon('down');
   svg.firstChild.setAttribute('d','M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4');
   return svg;
+}
+export function episodeDownload(t,item,api,compact=false){
+  const label='Download S'+item.season+':E'+item.episode;
+  return btn(label+(compact?' · '+item.title:''),()=>withDownloads(()=>transferDialog(t,item,api)),
+    compact?'episode-download':'download-button',icon('saveDown'),compact?null:label);
+}
+export function seasonDownload(t,items,api){
+  return btn('Download all episodes in season '+items[0].season,()=>{
+    const d=modal('Download season '+items[0].season+'?','download-progress');
+    d.append(el('p',{},t.title+' · '+items.length+' episodes. Saved episodes will be skipped.'),
+      btn('Download all',()=>{d.close();withDownloads(()=>transferDialog(t,items[0],api,items));},'primary'),
+      btn('Cancel',()=>d.close(),'text-link'));
+  },'season-download',icon('saveDown'),'All');
 }
 export function downloadButton(t,current,api){
   return btn(t.episodes?'Download an episode':'Download',()=>{

@@ -181,7 +181,7 @@ function carousel(id,items,count,makeCard,seeAll,{week,heading:label,top=false}=
     el('a',{href:'https://www.netflix.com/tudum/top10/philippines'+(id==='series'?'/tv':''),target:'_blank',rel:'noopener noreferrer'},
       'Netflix · Week ending ',el('time',{datetime:week},chartDate(week)))):el('h3',{},name);
   return el('section',{cls:'shelf svc-shelf'+(week||top?' chart-shelf':''),'aria-label':name,'aria-roledescription':'carousel'},
-    box('rail-head',heading,seeAll&&count>items.length?btn('See all '+names.get(id),()=>seeAll(id),'svc-all','See all',icon('right')):null,arrows),strip);
+    box('rail-head',heading,seeAll&&count>items.length?btn('See all '+(label||names.get(id)),()=>seeAll(id),'svc-all','See all',icon('right')):null,arrows),strip);
 }
 
 // The site never records audio. The viewer can dictate a title with the
@@ -228,10 +228,10 @@ function mobilePicks(listings,library,limit){
 }
 
 // The same server-backed results appear on Home, Movies, Shows and Search.
-export function serviceShelves(api,libraryCard,query='',charts=[],{category='all',searchPage=false,searchAction,recommendations=()=>[],onHome}={}){
+export function serviceShelves(api,libraryCard,query='',charts=[],{category='all',searchPage=false,searchAction,recommendations=()=>[],onHome,onListing,titleIndex=false}={}){
   const mobile=searchPage&&!tv&&['phone','tablet'].includes(document.documentElement.dataset.device);
-  const prompt=category==='movie'?'Search movies':category==='series'?'Search shows':'Search across services';
-  const input=el('input',{type:'search',id:'provider-search',placeholder:mobile?'Search shows, movies…':prompt,value:query,maxlength:100,enterkeyhint:'search',
+  const prompt=titleIndex?'Search by title or TMDB ID':category==='movie'?'Search movies':category==='series'?'Search shows':'Search across services';
+  const input=el('input',{type:'search',id:'provider-search',placeholder:mobile&&!titleIndex?'Search shows, movies…':prompt,value:query,maxlength:100,enterkeyhint:'search',
     autocomplete:'off',autocorrect:'off',autocapitalize:'none',spellcheck:'false'});
   const form=el('form',{cls:'svc-search',onsubmit:e=>{e.preventDefault();if(mobile)input.blur();offset=0;load();}},
     el('label',{for:input.id,cls:'sr'},prompt),
@@ -294,8 +294,19 @@ export function serviceShelves(api,libraryCard,query='',charts=[],{category='all
     dismissPeek();
     const dialog=modal(item.title,'detail svc-detail');
     const heading=dialog.querySelector('h2');
-    heading.before(stage(item,api));
     const request=action(item,'full',dialog);
+    if(onListing){
+      const info=el('p',{cls:'svc-explain',role:'status'});
+      const paint=request.paint;
+      request.paint=()=>{
+        paint();
+        item.requested=!!requests.get(item.id);
+        info.textContent=item.requested?'Requested. Check Notifications for updates.':'Request a library copy to watch this title.';
+      };
+      request.paint();
+      return onListing(item,dialog,stage(item,api),request,info);
+    }
+    heading.before(stage(item,api));
     dialog.append(box('detail-body',el('p',{cls:'meta'},label(item)),box('actions',request),
       titleDescription(item,api),
       el('p',{cls:'svc-explain'},'This title is missing from the library. Request it so your administrator can add a copy.'),
@@ -361,7 +372,7 @@ export function serviceShelves(api,libraryCard,query='',charts=[],{category='all
   }
   function addFilter(group,id,text,accessible=text){
     const button=btn(accessible,()=>{
-      if(group===services)service=id;else kind=id;
+      if(group===services){service=id;popular=false;}else kind=id;
       offset=0;load();
     },'svc-filter',text);
     button.dataset.value=id;
@@ -386,14 +397,16 @@ export function serviceShelves(api,libraryCard,query='',charts=[],{category='all
     observer.observe(services);
     if(category==='all')observer.observe(types);
   }
+  let popular=false;
   function seeAll(id){
+    popular=id==='all';
     service=id;offset=0;load();
     const selected=services.querySelector('[aria-pressed=true]');
     selected.focus({preventScroll:true});selected.scrollIntoView({inline:'center',block:'nearest'});
     section.scrollIntoView({block:'start'});
   }
   async function paged(signal){
-    if(service!=='mine')return api('providers',{provider:service,kind,q:input.value.trim(),offset,limit},false,signal);
+    if(service!=='mine')return api('providers',{provider:service,kind,q:input.value.trim(),offset,limit,popular:popular||mobile&&!input.value.trim()},false,signal);
     const data=await api('requests',undefined,false,signal);
     const term=input.value.trim().toLowerCase();
     const items=data.results.filter(t=>(kind==='all'||kind===t.kind)&&(!term||t.title.toLowerCase().includes(term)||t.year===term));
@@ -402,7 +415,7 @@ export function serviceShelves(api,libraryCard,query='',charts=[],{category='all
   async function groupedPages(signal){
     const page=await api('providers',{provider:'all',kind,shelves:true,limit:14,batch:true},false,signal);
     if(Array.isArray(page.batches)){
-      return {batches:page.batches,missing:(page.missing||[]).map(id=>names.get(id)||id)};
+      return {batches:page.batches,popular:page.popular,missing:(page.missing||[]).map(id=>names.get(id)||id)};
     }
     // A previous server version returns an ordinary page when it does
     // not recognize the batch option. Preserve its per-platform fallback.
@@ -476,7 +489,7 @@ export function serviceShelves(api,libraryCard,query='',charts=[],{category='all
       [...(next||area).querySelectorAll('button')].find(btn=>btn.getAttribute('aria-label')===focus.getAttribute('aria-label'));
     (same||next?.querySelector('.tile')||area.querySelector('.tile')||input).focus({preventScroll:true});
   }
-  const grouped=()=>service==='all'&&!input.value.trim()&&(!mobile||kind==='all');
+  const grouped=()=>!popular&&service==='all'&&!input.value.trim()&&(!mobile||kind==='all');
   let fingerprint;
   async function load(quiet=false,libraryChanged=false){
     cancelLoad();
@@ -505,6 +518,8 @@ export function serviceShelves(api,libraryCard,query='',charts=[],{category='all
         source.textContent='';
       }else if(showRows){
         const lists=serviceRows(page.batches);
+        if(page.popular?.results.length)lists.unshift(carousel('all',page.popular.results,page.popular.total,
+          makeCard,seeAll,{heading:kind==='movie'?'Popular movies':kind==='series'?'Popular shows':'Popular movies & shows'}));
         if(kind==='all'&&onHome)onHome(homePicks(page.batches),{
           card:(item,portrait)=>makeCard({...item,requested:requests.get(item.id)},false,portrait),
           stage:(item,portrait)=>stage(item,api,portrait),
@@ -550,6 +565,7 @@ export function serviceShelves(api,libraryCard,query='',charts=[],{category='all
     fetching=null;
   }
   function search(event){
+    popular=false;
     version++;offset=0;cancelLoad();
     if(!event.isComposing)timer=setTimeout(()=>{if(section.isConnected)load();},190);
   }

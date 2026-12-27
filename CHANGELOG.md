@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.2.0
+
+- When your server has a new web app build, choose **Update now** or **Later**. The prompt waits for playback, downloads, unfinished input and open dialogs. Check again in **Settings → App updates**.
+
+- Open full-screen movie and series pages on touch devices. Browse collections and related titles, rate a title, share a recommendation and switch between seasons.
+- Save a whole season or an individual episode in a supported browser. Existing downloads are skipped.
+- Follow series for new-episode alerts and track request receipts and availability by profile.
+- Save catalog entries to My List and optionally search a local index of TMDB metadata. Match movies and shows using separate numeric tags. Full playback still requires a library copy.
+
 ## 0.1.0
 
 First public version of Openflix.

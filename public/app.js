@@ -1,3 +1,4 @@
+import {mobileTitle} from './mobile-title.js';
 import {sourcePanel} from './sources.js';
 import {el,box,btn,icon,tv,root,wordmark,pic,modal,avatar,pinForm,announce,finishIntro,pruneArtwork,appearance} from './ui.js';
 import {enableRemote} from './remote.js';
@@ -18,6 +19,8 @@ import {startUpdates,scheduleUpdate} from './updates.js';
 
 let state={},titles=[],view='Home',featured=0;
 const handheld=()=>!tv&&['phone','tablet'].includes(document.documentElement.dataset.device);
+const personalCatalog=new Map();
+const personalTitles=()=>personalCatalog.size?[...titles,...personalCatalog.values()]:titles;
 let stopActivity;
 let catalogTime=0,catalogChecked=0;
 let transitionId=0,shelfPages=new Map();
@@ -117,6 +120,7 @@ function support(){
 }
 function privacy(){
   const d=modal('Your privacy');
+  if(state.titleIndex)d.append(el('p',{},'The optional local index uses title metadata from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Search terms stay on the server.'));
   if(state.google)d.append(el('p',{},'Google sign-in is optional. Google shares your verified email and account ID. Openflix stores the ID to recognize you on future visits.'));
   d.append(el('p',{},'This server stores your profile name, avatar, protected PIN, likes, saved titles and viewing progress. The browser keeps cookies for this device and the active profile.'),
     el('p',{},'While you use Openflix online, your administrator can see your profile name, device type, browsing or playback status, current title and playback progress. Live reports expire after 45 seconds.'),
@@ -284,6 +288,7 @@ async function transition(next,pin){
   await offline;
   if(turn!==transitionId)return;
   allowPreviews(next.settings?.previews!==false,!next.discovery||next.settings?.libraryOnly);
+  personalCatalog.clear();
   state=next;view='Home';featured=0;titles=[];charts=[];highlightsPending=false;
   byTitle.clear();byMedia.clear();
   history.replaceState(next.step==='home'?{profile:next.active}:null,'',location.pathname+location.search);
@@ -371,17 +376,26 @@ function startFilm(t,item=unit(t)){
       if(fresh.active!==profile)return transition(fresh);
       state=fresh;
       if(!allDialogs().length)refreshShelves();
-      else if(document.querySelector('.detail'))updateEpisodeProgress(t);
+      else if(document.querySelector('.detail'))updateDetailProgress(t);
     }catch(err){problem(err);}
-  },{...state.settings,rating:state.ratings?.[t.id]??(state.likes.includes(t.id)?'like':'none'),async onRate(rating){
-    if(profile!==state.active)throw Error('The active profile changed.');
-    const result=await api('like',{id:t.id,liked:rating==='like'||rating==='love',rating});
-    if(profile!==state.active)return;
-    state.likes=result.likes;state.ratings=result.ratings;
-    for(const button of document.querySelectorAll('.preference[data-like]')){
-      if(button.dataset.like===t.id)button.setAttribute('aria-pressed',String(result.likes.includes(t.id)));
-    }
-  }});
+  },{...state.settings,rating:ratingFor(t),onRate:rating=>changeRating(t,profile,rating)});
+}
+function rememberListing(t){
+  if(!t.catalogItem)return;
+  if(state.list.includes(t.id)||state.likes.includes(t.id))personalCatalog.set(t.id,t);
+  else personalCatalog.delete(t.id);
+}
+const ratingFor=t=>state.ratings?.[t.id]??(state.likes.includes(t.id)?'like':'none');
+async function changeRating(t,profile,rating){
+  if(profile!==state.active)throw Error('The active profile changed.');
+  const result=await api('like',{id:t.id,liked:rating==='like'||rating==='love',rating});
+  if(profile!==state.active)return;
+  state.likes=result.likes;state.ratings=result.ratings;
+  rememberListing(t);
+  for(const button of document.querySelectorAll('.preference[data-like],[data-rate-title]')){
+    if(button.dataset.like===t.id)button.setAttribute('aria-pressed',String(result.likes.includes(t.id)));
+    if(button.dataset.rateTitle===t.id)button.setAttribute('aria-pressed',String(ratingFor(t)!=='none'));
+  }
 }
 function progress(item){
   const p=pos(item.id);
@@ -389,7 +403,7 @@ function progress(item){
 }
 const lookupPreviews=async (ids,signal)=>(await api('previews',{ids},false,signal)).results;
 function poster(t,portrait=true,thumbnail=true){
-  return t.mediaId||t.serviceArt?servicePicture(t,portrait,thumbnail):pic(t,true,thumbnail);
+  return t.catalogItem?servicePicture(t.catalogItem,portrait,thumbnail):t.mediaId||t.serviceArt?servicePicture(t,portrait,thumbnail):pic(t,true,thumbnail);
 }
 function stage(t,kind,portrait=false){
   const art=poster(t,portrait,false);
@@ -408,7 +422,8 @@ function preference(t,like=false,compact=true){
       if(viewer!==state.active)return;
       state[field]=fresh[field];
       if(like)state.ratings=fresh.ratings;
-      for(const related of root.querySelectorAll('[data-save-title]')){
+      rememberListing(t);
+      for(const related of document.querySelectorAll('[data-save-title]')){
         if(!like&&related.dataset.saveTitle===t.id){
           related.setAttribute('aria-pressed',String(on));
           related.replaceChildren(icon(on?'check':'plus'),'My List');
@@ -438,6 +453,11 @@ function quickView(t){
 }
 let focusTimer;
 function card(t) {
+  if(t.catalogItem){
+    const button=btn(t.title,()=>details(t),'tile svc-tile',poster(t),el('span',{cls:'tile-name'},t.title));
+    button.dataset.titleId=t.id;
+    return button;
+  }
   const tile=btn(t.title,()=>details(t),'tile'+(t.fromFolder&&!t.mediaId?' drive':''),t.mediaId?servicePicture(t,(handheld()&&view!=='Search')||!!t.chartLabel,true):t.fromFolder?box('film-type',icon(t.episodes?'series':'movie'),meta(t)):pic(t,true,true),
     el('span',{cls:'tile-name'},t.title),progress(unit(t)));
   tile.dataset.titleId=t.id;
@@ -460,20 +480,149 @@ function card(t) {
   }
   return tile;
 }
-function updateEpisodeProgress(t){
-  document.querySelectorAll('.episode').forEach((b,i)=>{
+function updateDetailProgress(t){
+  const dialog=[...document.querySelectorAll('dialog.detail[open]')].reverse().find(d=>d.dataset.libraryTitle===t.id);
+  if(!dialog)return;
+  const label=pos(unit(t).id)?'Resume':'Play';
+  const playBtn=dialog.querySelector('.detail-play');
+  playBtn.setAttribute('aria-label',label);
+  playBtn.replaceChildren(icon('play'),label);
+  if(dialog.refreshMobile)return dialog.refreshMobile();
+  dialog.querySelectorAll('.episode').forEach((b,i)=>{
     const e=t.episodes[i];
     b.querySelector('progress')?.remove();
     if(pos(e.id))b.append(progress(e));
   });
 }
+// Keep catalog-only choices separate from local media IDs. Resolve them on
+// the user's own shelves, never while loading Home or starting playback.
+const catalogPick=item=>({...item,id:'catalog:'+item.id,catalogItem:item});
+async function readPersonalCatalog(main){
+  const viewer=state.active;
+  const ids=[...new Set([...state.list,...state.likes])].filter(id=>id.startsWith('catalog:'));
+  try{
+    for(let i=0;i<ids.length;i+=48){
+      const {results}=await api('saved-listings',{ids:ids.slice(i,i+48)});
+      if(!main.isConnected||viewer!==state.active)return;
+      for(const item of results)personalCatalog.set('catalog:'+item.id,catalogPick(item));
+      refreshShelves();
+    }
+  }catch(e){if(main.isConnected&&viewer===state.active)announce(e.message);}
+}
+function savedDetails(item){
+  const d=modal(item.title,'detail svc-detail',refreshShelves);
+  const local=byTitle.get(item.playableId);
+  const area=attachTrailer(previewStage(item,servicePicture(item)),item,api);
+  const info=el('p',{role:'status',cls:'svc-explain'});
+  if(local){
+    const open=btn('Open library copy',()=>{d.close();details(local);},'primary',icon('play'),'Open library copy');
+    info.textContent='Available in your library.';
+    return catalogDetails(item,d,area,open,info);
+  }
+  const request=btn('Request',async()=>{
+    request.disabled=true;
+    try{
+      const result=await api('request',{id:item.id,want:!item.requested});
+      if(!d.open)return;
+      item.requested=result.requested;
+      paint();
+    }catch(e){info.textContent=e.message;}
+    finally{request.disabled=false;}
+  },'primary');
+  function paint(){
+    const on=!!item.requested;
+    request.setAttribute('aria-label',(on?'Cancel request for ':'Request ')+item.title);
+    request.setAttribute('aria-pressed',String(on));
+    request.replaceChildren(icon(on?'close':'plus'),on?'Cancel request':'Request');
+    info.textContent=on?'Requested. Check Notifications for updates.':'Request a library copy to watch this title.';
+  }
+  paint();
+  catalogDetails(item,d,area,request,info);
+}
+function catalogDetails(item,d,area,request,info){
+  const pick=catalogPick(item);
+  rememberListing(pick);
+  const error=el('p',{role:'alert',cls:'error'});
+  if(handheld())return titlePage(d,pick,area,request,[info,error]);
+  d.querySelector('h2').before(area);
+  d.append(box('detail-body',el('p',{cls:'meta'},[item.kind==='series'?'Show':'Movie',item.year].filter(Boolean).join(' · ')),
+    box('actions',request,preference(pick,false,false),preference(pick,true)),titleDescription(item,api),info,error));
+  request.focus({preventScroll:true});
+}
+function titlePage(d,t,area,main,supplement=[]){
+  const viewer=state.active;
+  const local=!t.catalogItem;
+  const current=()=>unit(t);
+  const provider=t.providers?.map(shortProviderName).filter(Boolean).join(' · ')||(t.episodes?'Openflix':'');
+
+  // Keep the library by reference. Build artwork and controls only for visible recommendations.
+  const related={titles,open:details,art:item=>poster(item,true,true)};
+  const reminder=t.episodes?async enabled=>{
+    const result=await api('reminder',{id:t.id,enabled});
+    if(viewer!==state.active)throw Error('The active profile changed.');
+    const ids=new Set(state.reminders);
+    if(result.enabled)ids.add(t.id);else ids.delete(t.id);
+    state.reminders=[...ids];
+    return result.enabled;
+  }:null;
+  const dock=!t.episodes&&t.kind!=='series'?mobileDock(name=>{
+    for(const dialog of allDialogs().reverse())dialog.close();
+    if(name!==view)navigate(name);
+  }):null;
+  function trailer(){
+    const part=box('title-trailers');
+    const message=el('p',{role:'status'},'Checking previews…');
+    const clip=local?stage(t):null;
+    part.append(message);
+    const display=kind=>{
+      if(!d.open)return;
+      if(!kind){message.textContent='No preview available for this title yet.';return;}
+      clip.preview.known=kind;
+      part.replaceChildren(clip,el('strong',{},t.title+' · Preview'));
+      if(state.settings?.previews===false||matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData){
+        part.append(el('p',{},'Preview autoplay is off.'));
+      }
+    };
+    if(!clip||clip.preview.known)display(clip?.preview.known);
+    else lookupPreviews([current().id]).then(matches=>display(matches[0]?.kind)).catch(()=>display());
+    return part;
+  }
+  mobileTitle(d,t,{stage:area,main,supplement,description:titleDescription(t.catalogItem||t,api),
+    provider,related,dock,trailer,api,current,play:local?item=>startFilm(t,item):null,progress,poster,
+    save:preference(t,false,false),reminder,reminded:state.reminders?.includes(t.id),
+    rating:()=>ratingFor(t),rate:value=>changeRating(t,viewer,value)});
+}
 function details(t){
   dismissPeek();
+  if(t.catalogItem)return savedDetails(t.catalogItem);
   const d=modal(t.title,'detail',refreshShelves);
-  const heading=d.querySelector('h2');
-  heading.before(stage(t));
-  const playBtn=btn(pos(unit(t).id)?'Resume':'Play',()=>startFilm(t),'primary',icon('play'),pos(unit(t).id)?'Resume':'Play');
-  d.append(box('detail-body',el('p',{cls:'meta'},meta(t)),box('actions',playBtn,preference(t,false,false),preference(t,true)),titleDescription(t,api)));
+  d.dataset.libraryTitle=t.id;
+  const label=pos(unit(t).id)?'Resume':'Play';
+  const playBtn=btn(label,()=>startFilm(t),'primary detail-play',icon('play'),label);
+  if(handheld())return titlePage(d,t,stage(t),playBtn);
+  d.querySelector('h2').before(stage(t));
+  const actions=box('actions',playBtn,preference(t,false,false),preference(t,true));
+  if(t.episodes){
+    const viewer=state.active;
+    const reminder=btn('Episode reminders',async()=>{
+      reminder.disabled=true;
+      try{
+        const {enabled}=await api('reminder',{id:t.id,enabled:!state.reminders.includes(t.id)});
+        if(viewer!==state.active)return;
+        state.reminders=state.reminders.filter(id=>id!==t.id);
+        if(enabled)state.reminders.push(t.id);
+        paint();
+      }catch(error){problem(error);}
+      finally{reminder.disabled=false;}
+    },'secondary');
+    function paint(){
+      const on=state.reminders.includes(t.id);
+      reminder.setAttribute('aria-pressed',String(on));
+      reminder.textContent=on?'Reminders on':'Set reminders';
+    }
+    paint();actions.append(reminder);
+  }
+  d.append(box('detail-body',el('p',{cls:'meta'},meta(t)),actions,titleDescription(t,api)));
   if(!tv)d.append(downloadButton(t,unit(t),api));
   if(t.episodes){
     d.append(el('h3',{},'Episodes'),...t.episodes.map(e=>btn('Play '+e.title,()=>startFilm(t,e),'episode',
@@ -508,11 +657,11 @@ function shelf(name,items,draw=card){
     box('rail-head',el('h2',{},name),more),strip);
 }
 const watching=()=>[...new Set(state.progress.map(r=>byMedia.get(r.item)).filter(Boolean))];
-const picksById=ids=>ids.map(id=>byTitle.get(id)).filter(Boolean);
+const picksById=ids=>ids.map(id=>byTitle.get(id)||personalCatalog.get(id)).filter(Boolean);
 const latest=()=>[...titles].sort((a,b)=>(b.year||0)-(a.year||0));
 function refreshShelves(){
   if(state.step==='home'&&view==='My Openflix'){
-    root.querySelector('.my-openflix')?.refreshRows(state,titles);
+    root.querySelector('.my-openflix')?.refreshRows(state,personalTitles());
     return;
   }
   const shelves=document.querySelector(view==='Home'?'.library-rows':'.shelves');
@@ -524,7 +673,7 @@ function refreshShelves(){
   const suggestions=titles.filter(t=>!likedIds.has(t.id)&&t.id!==titles[featured]?.id)
     .sort((a,b)=>Number(liked.has(b.genre))-Number(liked.has(a.genre)));
   const continuing=watching();
-  const library=state.discovery?titles.filter(t=>t.fromFolder):titles;
+  const library=titles;
   const groups=(!state.discovery||handheld()
     ?[['Continue Watching',continuing],['From Your Library',library]]
     :[['Continue watching',continuing],['From Your Library',library],['We Think You’ll Love These',suggestions]]
@@ -590,6 +739,7 @@ function hero(t=titles[featured],provider,controls){
     box('hero-copy',el('h1',{},title),el('p',{cls:'meta'},info.map(text=>el('span',{},text))),
       mobile?null:titleDescription(t,api,'synopsis'),
       box('actions',primary,mobile&&local?preference(local,false,false):btn('More info',open,'secondary','More Info'))));
+  if(mobile)banner.append(btn('Open details for '+t.title,open,'open-feature',el('span',{cls:'sr'},t.title)));
   if(provider)banner.dataset.platform=provider;
   if(mobile&&t.title.length>28)banner.classList.add('long-title');
   if(local)banner.dataset.libraryTitle=local.id;
@@ -733,7 +883,7 @@ function localSearch(){
   const input=el('input',{id:'provider-search',type:'search',placeholder:'Search movies, shows and episodes',autocomplete:'off','aria-label':'Search your library'});
   const results=box('grid'),status=el('p',{role:'status'});
   const more=btn('Show more',()=>render(false),'secondary');
-  const rows=titles.map(t=>[t,[t.title,t.genre,t.year,...(t.episodes||[]).map(e=>e.title)].join(' ').toLowerCase()]);
+  const rows=titles.map(t=>[t,[t.title,t.genre,t.year,t.tmdbId,...(t.episodes||[]).map(e=>e.title)].join(' ').toLowerCase()]);
   let matches=[],count=0;
   function render(reset=true){
     if(reset){
@@ -870,7 +1020,7 @@ function catalogServices(main,category='all'){
       combined.hasSynopsis=listing.hasSynopsis;
     }
     return card(combined);
-  },'',charts,{category,searchPage,searchAction,recommendations:()=>latest().slice(0,12),
+  },'',charts,{category,searchPage,searchAction,onListing:catalogDetails,titleIndex:state.titleIndex,recommendations:()=>latest().slice(0,12),
     onHome:home?homeShowcase(main):null});
   schedule();
   return panel;
@@ -890,19 +1040,22 @@ function desktopHeader(){
   if(tv)menu.prepend(search);else menu.append(search);
   return el('header',{cls:'top browse'},...(tv?[profile,bell,menu,logo]:[logo,menu,bell,profile]));
 }
-function mobileHeader(){
+function mobileDock(select=navigate){
   const selected=view==='My List'?'My Openflix':['Series','Movies','New Releases'].includes(view)?'Home':view;
   const tabs=[['Home','dockHome'],['Clips','dockClips'],['Search','search'],['My Openflix']];
   const previous=[...root.querySelectorAll('.dock-tab')].findIndex(b=>b.hasAttribute('aria-current'));
   const dock=el('nav',{cls:'mobile-dock','aria-label':'Browse'},tabs.map(([name,symbol],index)=>{
-    const tab=btn(name,()=>navigate(name),'dock-tab',symbol?icon(symbol):avatar(me().avatar),el('span',{cls:'dock-label'},name));
+    const tab=btn(name,()=>select(name),'dock-tab',symbol?icon(symbol):avatar(me().avatar),el('span',{cls:'dock-label'},name));
     if(selected===name){
       tab.setAttribute('aria-current','page');
       if(previous!==-1)tab.style.setProperty('--dock-shift',(previous-index)*100+'%');
     }
     return tab;
   }));
-  const head=el('header',{cls:'browse mobile-bar'},dock);
+  return dock;
+}
+function mobileHeader(){
+  const head=el('header',{cls:'browse mobile-bar'},mobileDock());
   if(['Clips','Search','My Openflix'].includes(view))return head;
   const download=downloadsButton();
   download.classList.add('mobile-download');
@@ -954,7 +1107,7 @@ function browse(){
       box('shelves',box('platform-picks'),box('library-rows')),services,moreShelves());
   }
   else if(view==='Clips')main.append(clipFeed());
-  else if(view==='My Openflix')main.append(myOpenflix({state,titles,me:me(),account,downloadsButton,notificationButton,api,unit,pos,details,startFilm,preference,navigate,poster}));
+  else if(view==='My Openflix')main.append(myOpenflix({state,titles:personalTitles(),me:me(),account,downloadsButton,notificationButton,api,unit,pos,details,startFilm,preference,navigate,poster}));
   else {
     if(mobile&&view==='Search')main.classList.add('mobile-search-page');
     main.append(el('h1',{cls:view==='My List'||mobile?'sr':''},view==='My List'&&!mobile?'My Openflix':view==='Series'?'Shows':view));
@@ -972,6 +1125,7 @@ function browse(){
     mobile?null:el('footer',{},btn('Privacy',privacy,'text-link'),
       state.discovery?el('a',{cls:'episode-credit',href:'https://www.tvmaze.com/',target:'_blank',rel:'noopener noreferrer'},'Episode dates from TVmaze'):null)),view==='Home'?'.hero .primary,.library-welcome button':view==='Search'?'#provider-search':main.classList.contains('discovery')&&state.discovery?'.svc-filter':'.tile');
   if(view!=='My Openflix')refreshShelves();
+  if(view==='My Openflix'||view==='My List')readPersonalCatalog(main);
   if(mobile){
     const chip=head.querySelector('.mobile-chip[aria-pressed=true]');
     if(chip&&chip.offsetLeft+chip.offsetWidth>innerWidth)chip.parentElement.scrollLeft=chip.offsetLeft-16;
