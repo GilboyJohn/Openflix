@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {AxeBuilder} from '@axe-core/playwright';
 import {createApp} from '../server.mjs';
 import {startDemo} from '../tools/demo.mjs';
-import {pair,launchBrowser} from './session.mjs';
+import {pair,launchBrowser,readyForShot} from './session.mjs';
 
 test('web updates wait for a safe moment, defer per build and recheck before relocking',{timeout:180000},async t=>{
   const home=await mkdtemp(join(tmpdir(),'openflix-updates-'));
@@ -95,7 +95,8 @@ test('web updates wait for a safe moment, defer per build and recheck before rel
     assert.ok(await prompt.evaluate(d=>d.scrollWidth<=d.clientWidth+1),'Popup fits '+width);
   }
   if(shots){
-    await page.evaluate(()=>document.fonts.ready);
+    if(process.env.OPENFLIX_FFMPEG)await readyForShot(page,'.hero img,.tile img');
+    else await page.evaluate(()=>document.fonts.ready);
     await page.screenshot({path:join(shots,'update.png')});
   }
   await page.keyboard.press('Escape');
