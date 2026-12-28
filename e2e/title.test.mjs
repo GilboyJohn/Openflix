@@ -11,7 +11,7 @@ import {startDemo} from '../tools/demo.mjs';
 const shotDir=process.env.OPENFLIX_SCREENSHOTS;
 const demo=!!process.env.OPENFLIX_FFMPEG;
 const button=(scope,name)=>scope.getByRole('button',{name,exact:true});
-async function launch(t,{useDemo=false,index=false,desktop=false}={}){
+async function launch(t,{useDemo=false,index=false,desktop=false,reducedMotion='reduce'}={}){
   const errors=[];
   const home=await mkdtemp(join(tmpdir(),'openflix-titles-'));
   let server,browser,page;
@@ -43,7 +43,7 @@ async function launch(t,{useDemo=false,index=false,desktop=false}={}){
   }
   browser=await launchBrowser();
   const viewport=desktop?{width:1366,height:940}:{width:390,height:844};
-  page=await browser.newPage({viewport,hasTouch:!desktop,isMobile:!desktop,reducedMotion:'reduce'});
+  page=await browser.newPage({viewport,hasTouch:!desktop,isMobile:!desktop,reducedMotion});
   page.setDefaultTimeout(15000);
   page.on('pageerror',e=>errors.push(e.message));
   page.on('frameattached',()=>errors.push('Unexpected frame'));
@@ -62,8 +62,36 @@ async function launch(t,{useDemo=false,index=false,desktop=false}={}){
 async function capture(page,name){
   if(!demo||!shotDir)return;
   await readyForShot(page,'dialog.mobile-detail img');
-  await page.screenshot({path:join(shotDir,name+'.png')});
+  await page.screenshot({path:join(shotDir,name+'.png'),caret:'initial'});
 }
+
+test('title tabs animate only when motion is enabled',async t=>{
+  const {page,errors}=await launch(t,{useDemo:demo,reducedMotion:'no-preference'});
+  await page.locator('.tile[data-title-id="spring"]').first().click();
+  const detail=page.locator('dialog.mobile-detail');
+  await button(detail,'My List').click();
+  const activeIcon=detail.locator('.title-tools [data-save-title][aria-pressed=true] svg').first();
+  const tab=detail.locator('.title-tabs [aria-selected=true]').first();
+  assert.equal(await tab.evaluate(el=>getComputedStyle(el,'::before').animationName),'title-tab-in');
+  assert.notEqual(await activeIcon.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+  // The device allows motion. The viewer can still turn it off in Openflix.
+  await button(detail,'Back').click();
+  await button(page,'My Openflix').click();
+  await page.locator('.my-profile').click();
+  await button(page,'Settings').click();
+  await button(page,'Appearance').click();
+  await page.getByLabel('Interface motion').selectOption('reduce');
+  await button(page,'Save changes').click();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await button(page,'Home').click();
+  await page.locator('.tile[data-title-id="spring"]').first().click();
+  assert.equal(await tab.evaluate(el=>getComputedStyle(el,'::before').animationName),'none');
+  // tokens.css keeps a minimal duration for transition event listeners.
+  // Verify the saved icon itself stays at its natural size.
+  assert.equal(await activeIcon.evaluate(el=>getComputedStyle(el).transform),'none');
+  assert.deepEqual(errors,[]);
+});
 
 test('mobile title actions, accessible tabs, reminders and downloads',{timeout:180000},async t=>{
   const {page,errors}=await launch(t,{useDemo:demo});
@@ -74,9 +102,14 @@ test('mobile title actions, accessible tabs, reminders and downloads',{timeout:1
     await action('Back').click();
     await page.locator('.tile[data-title-id="spring"]').first().click();
     await detail.waitFor();
-    await capture(page,'movie');
+    await capture(page,'spring-movie');
     await action('My List').click();
     await detail.locator('[data-save-title][aria-pressed=true]').waitFor();
+    const tab=detail.locator('.title-tabs [aria-selected=true]').first();
+    assert.equal(await tab.evaluate(el=>getComputedStyle(el,'::before').animationName),'none');
+    const saved=detail.locator('.title-tools [data-save-title][aria-pressed=true] svg').first();
+    assert.equal(await saved.evaluate(el=>getComputedStyle(el).transform),'none');
+    await capture(page,'spring-my-list');
     await action('Rate').click();
     await button(page,'Love this').click();
     await detail.locator('[data-rate-title][aria-pressed=true]').waitFor();
@@ -86,7 +119,7 @@ test('mobile title actions, accessible tabs, reminders and downloads',{timeout:1
     await action('Back').click();
     await page.locator('.tile[data-title-id=caminandes]').first().click();
     await detail.locator('.title-episode').first().waitFor();
-    await capture(page,'series');
+    await capture(page,'caminandes-episodes');
     for(const width of [320,375,768,390]){
       await page.setViewportSize({width,height:844});
       assert.ok(await detail.evaluate(d=>d.scrollWidth<=d.clientWidth+1),'No horizontal overflow at '+width);
@@ -132,7 +165,8 @@ test('desktop library opens a series and restores focus after closing',async t=>
   if(demo&&shotDir){
     await readyForShot(page,'.hero img,.tile img');
     await page.waitForFunction(()=>[...document.querySelectorAll('.hero img,.tile img')].every(i=>i.complete&&i.naturalWidth));
-    await page.screenshot({path:join(shotDir,'preview.jpg'),quality:92});
+    // Keep the demo preview available at its original URL for existing links.
+    await page.screenshot({path:join(shotDir,'preview.jpg'),quality:92,caret:'initial'});
   }
   await series.focus();
   await page.keyboard.press('Enter');
