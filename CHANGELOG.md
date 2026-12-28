@@ -1,8 +1,10 @@
 # Release notes
 
-## Unreleased
+## 0.2.1
 
 - Explore five Blender shorts and two *Caminandes* episodes in the offline demo. Each title plays a 12-second silent still. [Credits and image licenses](tools/demo-stills/README.md).
+- On touch screens, tap **My List** to save a title and see its icon change in place. Title actions and tabs respect reduced motion in both Openflix and the device settings.
+- See [Home and playback](README.md) with frames from *Sintel* and a *Big Buck Bunny* library card.
 
 ## 0.2.0
 

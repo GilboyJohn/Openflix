@@ -15,3 +15,12 @@ The five movie images are the [Blender Studio](https://studio.blender.org/films/
 | [Gran Dillama](gran-dillama.png) | [Caminandes, episode 2 (2013)](https://studio.blender.org/projects/caminandes-2/) · [Still and notice](https://commons.wikimedia.org/wiki/File:Caminandes_gran_dillama.png) | Francesco Siddi, Pablo Vazquez | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 
 The series card uses the still from *Gran Dillama*. Keep these credits and the relevant license and source links with redistributed images, screenshots or samples. The licenses grant no rights to trademarks.
+
+## Home and player screenshots
+
+The [Home](../../docs/home-sintel.jpg) and [player](../../docs/player-sintel.jpg) captures show a separate local Openflix library. Openflix scales or crops the frames to fit its cards and displays controls over the picture. The other cards and the phone captures use the credited artwork above. *Sintel* and *Big Buck Bunny* appear only in screenshots.
+
+| Film | Frame source and credit | License |
+| --- | --- | --- |
+| [Sintel](https://durian.blender.org/about/) | © Blender Foundation \| www.sintel.org · Home and player frames from a [video-only rendition](https://storage.googleapis.com/shaka-demo-assets/sintel/dash.mpd), about 4:29 and 4:55 into the film. | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [Big Buck Bunny](https://peach.blender.org/about/) | © 2008, Blender Foundation / www.bigbuckbunny.org · Library card from [frame 2652](https://media.xiph.org/BBB/BBB-1080-png/big_buck_bunny_02652.png). | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |

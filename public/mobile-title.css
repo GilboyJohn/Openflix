@@ -161,3 +161,22 @@ dialog.mobile-detail.movie-page{--bottom:var(--mobile-nav-space,6rem)}
 .mobile-feature .hero-copy{pointer-events:none}
 .mobile-feature .hero-copy button,.mobile-feature .hero-copy a{pointer-events:auto}
 .mobile-feature .preview-stage button{z-index:3}
+
+/* Keep the title controls stationary while their icons acknowledge input. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion=reduce]) .mobile-detail :is(.title-tools,.title-buttons) button svg {
+    transition: transform var(--press);
+  }
+  :root:not([data-motion=reduce]) .mobile-detail :is(.title-tools,.title-buttons) button:enabled:active svg {
+    transform: scale(.88);
+  }
+  :root:not([data-motion=reduce]) .mobile-detail .title-tools button[aria-pressed=true]:not(:active) svg {
+    transform: scale(1.07);
+  }
+  :root:not([data-motion=reduce]) .mobile-detail .title-tabs [aria-selected=true]::before {
+    animation: title-tab-in var(--lift);
+  }
+  @keyframes title-tab-in {
+    from { transform: scaleX(.55); opacity: .55; }
+  }
+}

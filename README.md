@@ -4,7 +4,7 @@
 <p align="center">Bring your drives together. Pick up where you left off on your phone, computer or TV.</p>
 <p align="center"><a href="#quickstart">Quickstart</a> · <a href="#try-the-demo">Try the demo</a> · <a href="docs/SOURCES.md">Connect a NAS</a> · <a href="docs/CUSTOMIZE.md">Customize</a> · <a href="CHANGELOG.md">Release notes</a> · <a href="CONTRIBUTING.md">Contribute</a></p>
 <p align="center"><img src="https://github.com/GilboyJohn/Openflix/actions/workflows/verify.yml/badge.svg" alt="Verification status"> <img src="https://img.shields.io/badge/Node.js-24.13%2B-08745f" alt="Node.js 24.13 or newer"> <img src="https://img.shields.io/badge/license-MIT-08745f" alt="MIT license"></p>
-<p align="center"><a href="docs/preview.jpg"><img src="docs/preview.jpg" width="1000" alt="Openflix Home featuring Caminandes with Play and More Info above a shelf of five Blender shorts"></a><br><em>Open Caminandes from Home or browse the five Blender shorts below.</em></p>
+<p align="center"><a href="docs/home-sintel.jpg"><img src="docs/home-sintel.jpg" width="1000" alt="Openflix Home features Sintel above a library with Big Buck Bunny, Spring, Wing It!, Coffee Run and Caminandes."></a><br><em>Play Sintel from Home or pick another Blender film from the library.</em></p>
 
 Openflix is a self-hosted media server for your own movies, series and home videos. Point it at a local disk, an external SSD and a mounted NAS. Browse them together without copying every file first. There is no Openflix subscription, account portal or remote service required.
 
@@ -31,6 +31,10 @@ node owner.mjs add-folder "/mnt/nas/Series"
 
 On Windows use paths such as `'D:\Movies'` or `'\\nas\media\Series'` in PowerShell. Open **Settings → Media sources → Rescan library**. Select a movie and press **Play**. Compatible MP4 files work directly. Other supported containers require FFmpeg. See [drive setup, folder naming and offline shares](docs/SOURCES.md).
 
+<p align="center"><a href="docs/player-sintel.jpg"><img src="docs/player-sintel.jpg" width="800" alt="The Openflix player paused as a dragon flies over Sintel, with the timeline, skip, speed, caption and fullscreen controls visible."></a><br><em>Drag the timeline to find a scene. Here the player is paused 31 seconds into a local excerpt of Sintel.</em></p>
+
+The Home and player screenshots use a local library with [openly licensed film frames](tools/demo-stills/README.md#home-and-player-screenshots). Bring your own videos to play full movies, or try the smaller offline demo below.
+
 ## Try the demo
 
 Have FFmpeg with libx264 encoding and PNG and WebP decoding on your PATH or set `OPENFLIX_FFMPEG` to the full executable path. Run this command after installing dependencies.
@@ -39,7 +43,7 @@ Have FFmpeg with libx264 encoding and PNG and WebP decoding on your PATH or set 
 npm run demo
 ```
 
-The current source includes five Blender open movies and two episodes of *Caminandes* as **12-second silent still samples**. Openflix uses [locally bundled artwork](tools/demo-stills/README.md) to test browsing, playback and offline downloads. It fetches no films, soundtracks or artwork when you run the demo.
+The demo uses [bundled artwork](tools/demo-stills/README.md) from five Blender shorts and two episodes of *Caminandes* to generate **12-second silent still samples**. You can test browsing, playback and offline downloads without fetching videos or artwork.
 
 Use the loopback URL and one-time PIN shown in the terminal. Create a test profile, search for **Spring** and choose **Play**. The picture stays still while the player advances for 12 seconds. Press Ctrl+C to stop the demo and clean up its temporary library. The demo leaves your configured drives alone.
 
@@ -49,11 +53,17 @@ Use a touch screen or a browser’s phone emulation to try the full-screen layou
 
 **Pick a movie.** Open **Spring** and choose **Collection** to see the other Blender Open Movies. **More Like This** suggests titles from your library. Use **My List** to save one, **Rate** to record a preference, or **Share** to send a recommendation. Recipients still need library access.
 
-<p align="center"><a href="docs/title-movie.png"><img src="docs/title-movie.png" width="340" alt="Spring movie page with Play, Download, My List, Rate, Share and the Blender Open Movies collection"></a><br><em>Choose Collection to browse related films without leaving the title page.</em></p>
+<p align="center">
+  <a href="docs/spring-movie.png"><img src="docs/spring-movie.png" width="320" alt="Spring on a phone with Play, Download, My List and the Blender Open Movies collection."></a>
+  <a href="docs/spring-my-list.png"><img src="docs/spring-my-list.png" width="320" alt="A check mark has replaced the plus sign on My List for Spring."></a><br>
+  <em>Tap My List on Spring. The check mark confirms that this profile saved the movie.</em>
+</p>
+
+Title icons and the selected tab respond to a tap without moving the controls. To turn off these animations, choose **Settings → Appearance → Interface motion → Reduce** or enable reduced motion on your device.
 
 **Follow a series.** Open **Caminandes → Episodes**. Pick **Llama Drama** or **Gran Dillama** to play the corresponding still. Choose **Set Reminders** to receive an in-app alert when a rescan finds a new episode. On a compatible browser, tap the download arrow beside one episode or choose **All → Download all** for the season. Previously saved episodes are skipped.
 
-<p align="center"><a href="docs/title-series.png"><img src="docs/title-series.png" width="340" alt="Caminandes series page with Set Reminders, the Episodes tab, a season download control and Llama Drama"></a><br><em>Open Episodes to play one sample or save both for offline playback.</em></p>
+<p align="center"><a href="docs/caminandes-episodes.png"><img src="docs/caminandes-episodes.png" width="340" alt="Caminandes series page with Set Reminders, the Episodes tab, a season download control and Llama Drama."></a><br><em>Open Episodes to play one sample or save both for offline playback.</em></p>
 
 **Find a title you don’t own yet.** With [optional discovery](docs/CUSTOMIZE.md#optional-services) enabled, you can save a listing to My List or request a library copy. Check the bell for a receipt and an alert when Openflix finds a unique match. The full movie or episode plays only from your configured library.
 
@@ -63,7 +73,7 @@ After the owner updates and restarts the server, Openflix checks for a new web a
 
 Choose **Update now** to reload from your own server. Unlock your profile again to continue. **Later**, Escape and TV Back keep this tab on the current version and dismiss the offer for that build. To update after choosing Later, open **Settings → App updates**. Choose **Check for updates** if needed, then **Update now**.
 
-<p align="center"><a href="docs/update.png"><img src="docs/update.png" width="800" alt="Openflix update prompt with Later and Update now over the Singularity still"></a><br><em>Choose Later to keep browsing. This test uses a simulated server update.</em></p>
+<p align="center"><a href="docs/open-films-update.png"><img src="docs/open-films-update.png" width="800" alt="Openflix offers Later and Update now over the Blender film library."></a><br><em>Choose Later to keep browsing. This test uses a simulated server update.</em></p>
 
 ## Inside the library
 
@@ -102,6 +112,6 @@ For the browser tests, set `OPENFLIX_FFMPEG` to the FFmpeg executable to include
 
 [Gilbert John Maskarino](https://github.com/GilboyJohn) maintains Openflix with help from [contributors](https://github.com/GilboyJohn/Openflix/graphs/contributors). Openflix code and original artwork are available under the [MIT License](LICENSE).
 
-The demo and screenshots use artwork by the Blender Foundation and the *Caminandes* creators under CC BY 3.0 and CC BY 4.0. See the [individual image credits, sources and licenses](tools/demo-stills/README.md) when reusing the stills or screenshots.
+The film frames and demo artwork in these screenshots belong to the Blender Foundation and the *Caminandes* creators. See the [individual credits, sources and CC BY licenses](tools/demo-stills/README.md) when reusing them.
 
 DM Sans and Anton ship under the [DM Sans](public/fonts/dm-sans-OFL.txt) and [Anton](public/fonts/anton-OFL.txt) SIL Open Font Licenses. Dependencies retain their own licenses. Third-party titles, media, artwork and trademarks belong to their respective owners.

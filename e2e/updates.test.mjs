@@ -97,7 +97,7 @@ test('web updates wait for a safe moment, defer per build and recheck before rel
   if(shots){
     if(process.env.OPENFLIX_FFMPEG)await readyForShot(page,'.hero img,.tile img');
     else await page.evaluate(()=>document.fonts.ready);
-    await page.screenshot({path:join(shots,'update.png')});
+    await page.screenshot({path:join(shots,'open-films-update.png'),caret:'initial'});
   }
   await page.keyboard.press('Escape');
   await prompt.waitFor({state:'detached'});
