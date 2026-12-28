@@ -4,7 +4,7 @@ import {mkdtemp,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createApp} from '../server.mjs';
-import {pair,launchBrowser} from './session.mjs';
+import {pair,launchBrowser,readyForShot} from './session.mjs';
 import {buildIndex} from '../lib/tmdb.mjs';
 import {startDemo} from '../tools/demo.mjs';
 
@@ -33,10 +33,10 @@ async function launch(t,{useDemo=false,index=false,desktop=false}={}){
     });
     const sample={year:2026,genre:'Animation',source:join(home,'sample.mp4')};
     const app=await createApp({home,origin:null,tmdb:index,library:[
-      {...sample,id:'landscape-3',title:'Sage Valley',tmdbId:42},
-      {id:'horizons',title:'Horizons',episodes:[
-        {...sample,id:'h-1',title:'Sandstone',season:1,episode:1},
-        {...sample,id:'h-2',title:'First Frost',season:1,episode:2}]}
+      {...sample,id:'spring',title:'Spring',year:2019,tmdbId:42},
+      {id:'caminandes',title:'Caminandes',episodes:[
+        {...sample,id:'llama-drama',title:'Llama Drama',season:1,episode:1},
+        {...sample,id:'gran-dillama',title:'Gran Dillama',season:1,episode:2}]}
     ]});
     await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));
     server={app,url:'http://127.0.0.1:'+app.server.address().port,close:()=>app.close()};
@@ -61,8 +61,7 @@ async function launch(t,{useDemo=false,index=false,desktop=false}={}){
 
 async function capture(page,name){
   if(!demo||!shotDir)return;
-  await page.evaluate(()=>document.fonts.ready);
-  await page.waitForFunction(()=>[...document.querySelectorAll('dialog img')].filter(img=>img.offsetWidth).every(img=>img.complete));
+  await readyForShot(page,'dialog.mobile-detail img');
   await page.screenshot({path:join(shotDir,name+'.png')});
 }
 
@@ -73,7 +72,7 @@ test('mobile title actions, accessible tabs, reminders and downloads',{timeout:1
   try{
     await page.locator('.open-feature').click({position:{x:80,y:80}});
     await action('Back').click();
-    await page.locator('.tile[data-title-id="landscape-3"]').first().click();
+    await page.locator('.tile[data-title-id="spring"]').first().click();
     await detail.waitFor();
     await capture(page,'movie');
     await action('My List').click();
@@ -85,7 +84,7 @@ test('mobile title actions, accessible tabs, reminders and downloads',{timeout:1
     await page.keyboard.press('ArrowRight');
     assert.equal(await detail.getByRole('tab',{name:'More Like This'}).getAttribute('aria-selected'),'true');
     await action('Back').click();
-    await page.locator('.tile[data-title-id=horizons]').first().click();
+    await page.locator('.tile[data-title-id=caminandes]').first().click();
     await detail.locator('.title-episode').first().waitFor();
     await capture(page,'series');
     for(const width of [320,375,768,390]){
@@ -104,15 +103,15 @@ test('mobile title actions, accessible tabs, reminders and downloads',{timeout:1
     await detail.getByRole('tab',{name:'Episodes'}).click();
     await page.keyboard.press('Escape');
     await detail.waitFor({state:'detached'});
-    await page.locator('.tile[data-title-id=horizons]').first().click();
+    await page.locator('.tile[data-title-id=caminandes]').first().click();
     assert.equal(await detail.locator('.title-reminder').getAttribute('aria-pressed'),'true');
     if(demo){
       await action('Download all episodes in season 1').click();
       await button(page,'Download all').click();
       await button(page,'Done').waitFor({timeout:60000});
       await button(page,'Done').click();
-      await action('Play First Frost').click();
-      await page.waitForFunction(()=>[...document.querySelectorAll('video')].some(v=>v.currentTime>0&&!v.paused&&v.currentSrc.includes('/media/landscape-6')));
+      await action('Play Gran Dillama').click();
+      await page.waitForFunction(()=>[...document.querySelectorAll('video')].some(v=>v.currentTime>0&&!v.paused&&v.currentSrc.includes('/media/gran-dillama')));
       await button(page,'Exit player').click();
       await page.locator('dialog.player').waitFor({state:'detached'});
       await action('Back').click();
@@ -128,10 +127,10 @@ test('mobile title actions, accessible tabs, reminders and downloads',{timeout:1
 
 test('desktop library opens a series and restores focus after closing',async t=>{
   const {page,errors}=await launch(t,{useDemo:demo,desktop:true});
-  const series=page.locator('.tile[data-title-id=horizons]').first();
+  const series=page.locator('.tile[data-title-id=caminandes]').first();
   await series.waitFor();
   if(demo&&shotDir){
-    await page.evaluate(()=>document.fonts.ready);
+    await readyForShot(page,'.hero img,.tile img');
     await page.waitForFunction(()=>[...document.querySelectorAll('.hero img,.tile img')].every(i=>i.complete&&i.naturalWidth));
     await page.screenshot({path:join(shotDir,'preview.jpg'),quality:92});
   }

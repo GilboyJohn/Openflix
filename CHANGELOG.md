@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Explore five Blender shorts and two *Caminandes* episodes in the offline demo. Each title plays a 12-second silent still. [Credits and image licenses](tools/demo-stills/README.md).
+
 ## 0.2.0
 
 - When your server has a new web app build, choose **Update now** or **Later**. The prompt waits for playback, downloads, unfinished input and open dialogs. Check again in **Settings → App updates**.
